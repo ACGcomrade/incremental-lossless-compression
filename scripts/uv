@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+RD_PROJECT_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+export UV_CACHE_DIR="$RD_PROJECT_ROOT/.tools/uv-cache"
+export UV_PYTHON_INSTALL_DIR="$RD_PROJECT_ROOT/.tools/python"
+export UV_PYTHON_BIN_DIR="$RD_PROJECT_ROOT/.tools/bin"
+export UV_TOOL_DIR="$RD_PROJECT_ROOT/.tools/uv-tools"
+export UV_TOOL_BIN_DIR="$RD_PROJECT_ROOT/.tools/bin"
+export UV_LINK_MODE=copy
+export JUPYTER_CONFIG_DIR="$RD_PROJECT_ROOT/.tools/jupyter/config"
+export JUPYTER_DATA_DIR="$RD_PROJECT_ROOT/.tools/jupyter/data"
+export JUPYTER_RUNTIME_DIR="$RD_PROJECT_ROOT/.tools/jupyter/runtime"
+export IPYTHONDIR="$RD_PROJECT_ROOT/.tools/ipython"
+export MPLCONFIGDIR="$RD_PROJECT_ROOT/.tools/matplotlib"
+cd "$RD_PROJECT_ROOT"
+exec "$RD_PROJECT_ROOT/.tools/bin/uv" "$@"

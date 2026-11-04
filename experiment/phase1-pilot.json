@@ -1,0 +1,25 @@
+{
+  "run_kind": "pilot",
+  "B": 31,
+  "n_bits": 2048,
+  "p_indices": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  "p_denominator": 20,
+  "batches_per_p": 10,
+  "random": {
+    "root_seed": 20261102,
+    "stage_id": 0,
+    "bit_generator": "PCG64"
+  },
+  "methods": ["raw", "zlib", "first", "best_observed", "majority"],
+  "zlib": {
+    "level": 6,
+    "wbits": 15
+  },
+  "timing": {
+    "warmup_runs": 1,
+    "repeats": 5,
+    "clock": "perf_counter_ns",
+    "summary": "median",
+    "method_order": "rotate_per_repeat"
+  }
+}

@@ -1,0 +1,39 @@
+# Project-local environments and tooling
+.venv/
+.tools/
+
+# Python and notebook caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build outputs
+build/
+dist/
+*.egg-info/
+
+# Generated runs include local runtime diagnostics and source snapshots.
+# Keep them locally; publish reviewed summaries and figures inside notebooks.
+/experiment/results/
+
+# Local secrets and editor configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vscode/
+.idea/
+*.code-workspace
+
+# Operating-system metadata and temporary files
+.DS_Store
+._*
+*.swp
+*.swo
+*~
