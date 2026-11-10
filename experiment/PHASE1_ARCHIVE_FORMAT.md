@@ -1,6 +1,10 @@
 # Phase 1 — Archive Format
 
-Updated: 2026-11-03. Difference content is stored as raw packed bits.
+Updated: 2026-11-10. Difference content is stored as raw packed bits.
+
+This project defines the fixed-position XOR layout below. VCDIFF [1]
+provides delta-compression background with a different instruction-based
+layout.
 
 The three reference methods store one batch per file, with one common matching decoder. Each complete encoder returns A. The archive structure is
 
@@ -79,4 +83,10 @@ Both baselines use the same eight-byte B,n header and packing rules. Each has it
 
 The raw baseline occupies \(8+\lceil Bn/8\rceil=7944\) bytes at the pilot dimensions; its matrix payload alone is 7936 bytes. Save generated inputs in this raw format. During timing, the raw encoder must produce its output rather than return cached file bytes.
 
-The zlib stream includes its own header and trailer, all counted in the complete archive length. Create one new stream per archive, retain expansion, and use no automatic raw fallback or outer recompression. Parameters and execution order are specified in the [run settings](PHASE1_RUN_SETTINGS.md).
+The zlib stream uses the wrapper defined in RFC 1950 [2] and DEFLATE compressed data defined in RFC 1951 [3]. Its own header and trailer are counted in the complete archive length. Create one new stream per archive, retain expansion, and use no automatic raw fallback or outer recompression. Parameters and execution order are specified in the [run settings](PHASE1_RUN_SETTINGS.md).
+
+## References
+
+1. Korn et al. (2002). [RFC 3284: VCDIFF](https://www.rfc-editor.org/rfc/rfc3284.html), Sections 1 and 3–4.
+2. Deutsch and Gailly (1996). [RFC 1950: ZLIB Compressed Data Format](https://www.rfc-editor.org/rfc/rfc1950.html), Section 2.
+3. Deutsch (1996). [RFC 1951: DEFLATE Compressed Data Format](https://www.rfc-editor.org/rfc/rfc1951.html), Section 3.

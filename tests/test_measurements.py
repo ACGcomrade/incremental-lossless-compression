@@ -54,7 +54,7 @@ def test_decoder_package_is_sufficient(tmp_path):
     )
     archives = {
         method: codecs.encode(X, method).hex()
-        for method in codecs.METHODS
+        for method in codecs.ALL_METHODS
     }
 
     script = """
@@ -86,13 +86,16 @@ for method, content in json.loads(sys.argv[2]).items():
 
 def test_resource_metrics_preserve_timings_and_account_for_inputs():
     batch = generate_batch(3, 9, k=2, batch_index=0)
-    report = measure_batch(batch, warmup_runs=0, repeats=1)
+    report = measure_batch(
+        batch, methods=codecs.ALL_METHODS, warmup_runs=0, repeats=1
+    )
     original_timings = [sample.copy() for sample in report["timings"]]
 
     report = add_resource_metrics(report, batch)
     package_bytes = report["decoder_package"]["bytes"]
 
     assert report["timings"] == original_timings
+    assert {row["method"] for row in report["results"]} == set(codecs.ALL_METHODS)
 
     for row in report["results"]:
         assert row["encode_input_payload_bytes"] == 27

@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from reference_delta import pilot
-from reference_delta.codecs import decode
+from reference_delta.codecs import ALL_METHODS, ALL_REFERENCE_METHODS, decode
 from reference_delta.data import generate_batch
 
 
@@ -87,3 +87,83 @@ def test_failed_pilot_retains_input_and_status(
     assert manifest["current_batch"] == "stage0_k0_batch0"
     assert "Deliberate measurement failure" in manifest["error"]
     assert len(list((directory / "inputs").glob("*.bin"))) == 1
+
+
+def test_eight_method_pilot_cli_preserves_same_batch_and_resources(tmp_path):
+    project = Path(__file__).resolve().parents[1]
+    config = json.loads(
+        (project / "experiment" / "phase1-zlib-differences.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert config["run_kind"] == "pilot"
+    assert config["random"]["stage_id"] == 1
+    assert config["methods"] == list(ALL_METHODS)
+    config.update(B=3, n_bits=9, p_indices=[0, 10], batches_per_p=1)
+    config["timing"].update(warmup_runs=0, repeats=1)
+    config_path = tmp_path / "small-comparison.json"
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+    output_root = tmp_path / "comparison-runs"
+
+    # Exercise the CLI with a tiny exploratory pilot, never the full grid.
+    pilot.main(["--config", str(config_path), "--output-root", str(output_root)])
+    directory = next(output_root.iterdir())
+    manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    assert json.loads((directory / "config.json").read_text(encoding="utf-8")) == config
+    assert manifest["status"] == "complete"
+    assert manifest["expected_batches"] == manifest["completed_batches"] == 2
+    assert manifest["method_results"] == manifest["timing_records"] == 16
+    assert len(manifest["reports"]) == 2
+
+    for relative in manifest["reports"]:
+        report = json.loads((directory / relative).read_text(encoding="utf-8"))
+        metadata = report["metadata"]
+        assert metadata["stage_id"] == 1
+        assert report["codec_settings"]["methods"] == list(ALL_METHODS)
+        assert report["decoder_package"] == manifest["decoder_package"]
+        content = (directory / report["input"]["path"]).read_bytes()
+        expected = generate_batch(
+            3, 9, metadata["k"], 0,
+            root_seed=config["random"]["root_seed"], stage_id=1,
+            p_denominator=config["p_denominator"],
+        )["X"]
+        assert sha256(content).hexdigest() == report["input"]["sha256"]
+        assert np.array_equal(decode(content, "raw"), expected)
+        rows = {row["method"]: row for row in report["results"]}
+        assert len(rows) == 8
+        assert all(row["roundtrip_ok"] for row in rows.values())
+        counts = expected.sum(axis=0, dtype=np.uint64)
+        minimum_J = int(np.minimum(counts, 3 - counts).sum())
+        assert rows["majority_zlib"]["hamming_cost"] == minimum_J
+        assert rows["first_zlib"]["hamming_cost"] == rows["first"]["hamming_cost"]
+        assert all(rows[method]["hamming_cost"] >= minimum_J for method in ALL_REFERENCE_METHODS)
+        assert rows["best_observed_zlib"]["archive_bytes"] <= rows["first_zlib"]["archive_bytes"]
+        # The tiny compressed archives expand; no raw fallback or fixed-length
+        # assertion may silently turn the new formats into the old baseline.
+        assert rows["first_zlib"]["archive_bytes"] > rows["first"]["archive_bytes"]
+        for row in rows.values():
+            assert row["encode_input_payload_bytes"] == expected.nbytes
+            assert row["decode_input_payload_bytes"] == row["archive_bytes"]
+            for direction in ("encode", "decode"):
+                assert row[f"{direction}_input_plus_traced_peak_bytes"] == (
+                    row[f"{direction}_input_payload_bytes"]
+                    + row[f"{direction}_peak_traced_bytes"]
+                )
+            assert row["total_delivery_bytes"] == (
+                row["archive_bytes"] + manifest["decoder_package"]["bytes"]
+            )
+
+    for relative, fingerprint in manifest["source_sha256"].items():
+        assert sha256((directory / "source" / relative).read_bytes()).hexdigest() == fingerprint
+
+
+@pytest.mark.parametrize("methods", [
+    list(ALL_METHODS[:-1]),
+    [*ALL_METHODS, "raw"],
+    [*ALL_METHODS[:-1], "unknown"],
+])
+def test_pilot_rejects_partial_or_duplicate_method_sets(tmp_path, small_config, methods):
+    small_config["methods"] = methods
+    with pytest.raises(ValueError, match="five baseline methods or all eight"):
+        pilot.run_pilot(small_config, tmp_path)
+    assert list(tmp_path.iterdir()) == []

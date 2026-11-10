@@ -1,6 +1,6 @@
 # Phase 1 — Data Definition
 
-Updated: 2026-11-03. Status: Bernoulli-flip model and three data conditions agreed; pilot settings are recorded in experiment/.
+Updated: 2026-11-10. Status: Bernoulli-flip model and three data conditions agreed; pilot settings are recorded in experiment/.
 
 ## 1. Objects and dimensions
 
@@ -155,6 +155,10 @@ These are three conditions within one generator. At \(p=1\), every row would equ
 
 ## 6. Entropy of the source model
 
+This section applies Shannon entropy [1] and standard conditional-entropy
+identities [2] to the project's generator. The batch-specific formulas
+follow from the distribution and independence assumptions above.
+
 Entropy describes uncertainty across draws from the generator. All logarithms below are base two; entropy is measured in bits. Define
 
 \[
@@ -227,4 +231,7 @@ Each new batch redraws U and Z. Keep generated outcomes without filtering on maj
 
 Pilot B, n, p levels, and batch counts are recorded in the [Phase 1 outline](../experiment/PHASE1_EXPERIMENT_DRAFT_V1.md#pilot-configuration). The seed scheme and generated-data file representation are specified in the [run settings](../experiment/PHASE1_RUN_SETTINGS.md).
 
-Reference: Cover and Thomas, *Elements of Information Theory*, 2nd ed., Example 2.1.1 (p. 15), chain rule in §2.2 (p. 17), expected code-length bound in §5.3 (p. 111), and binary symmetric channel in §7.1.4 (p. 187). The batch-specific identities above are derived from this generator.
+## References
+
+1. Shannon (1948). [A Mathematical Theory of Communication](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf), Part I, Sections 6 and 9.
+2. Cover and Thomas (2006). [Elements of Information Theory](https://onlinelibrary.wiley.com/doi/book/10.1002/047174882X), 2nd ed.: Example 2.1.1 (p. 15), chain rule in §2.2 (p. 17), expected code-length bound in §5.3 (p. 111), and binary symmetric channel in §7.1.4 (p. 187).

@@ -1,4 +1,5 @@
 """Run paired comparisons on one generated batch."""
+import argparse
 from datetime import datetime, timezone
 from pathlib import Path
 from statistics import median
@@ -14,7 +15,7 @@ import numpy as np
 
 from reference_delta.codecs import (
     METHODS,
-    REFERENCE_METHODS,
+    ALL_REFERENCE_METHODS,
     HEADER_BYTES,
     encode,
     decode,
@@ -52,8 +53,8 @@ def run_batch(
             raise RuntimeError(f"Recovery failed for method: {method}")
 
         J = None
-        if method in REFERENCE_METHODS:
-            reference = extract_reference(A)
+        if method in ALL_REFERENCE_METHODS:
+            reference = extract_reference(A, method, zlib_wbits=zlib_wbits)
             J = hamming_cost(X, reference)
 
         results.append(
@@ -209,8 +210,22 @@ def save_report(report, directory="experiment/results/single-batch"):
 
     return path
 
-if __name__ == "__main__":
-    with open("experiment/phase1-pilot.json", encoding="utf-8") as file:
+def main(argv=None):
+    project = Path(__file__).resolve().parents[2]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--config", type=Path,
+        default=project / "experiment" / "phase1-pilot.json",
+        help="Run configuration; defaults to the five-method raw-difference pilot.",
+    )
+    parser.add_argument(
+        "--output-root", type=Path,
+        default=project / "experiment" / "results" / "single-batch",
+        help="Directory for the single-batch JSON report.",
+    )
+    args = parser.parse_args(argv)
+
+    with args.config.open(encoding="utf-8") as file:
         config = json.load(file)
 
     batch = generate_batch(
@@ -266,7 +281,7 @@ if __name__ == "__main__":
             sep="\t",
         )
 
-    saved_path = save_report(report)
+    saved_path = save_report(report, args.output_root)
 
     with saved_path.open(encoding="utf-8") as file:
         loaded_report = json.load(file)
@@ -274,3 +289,7 @@ if __name__ == "__main__":
     print("Timing records:", len(report["timings"]))
     print("Saved report:", saved_path.resolve())
     print("Saved report matches:", loaded_report == report)
+
+
+if __name__ == "__main__":
+    main()

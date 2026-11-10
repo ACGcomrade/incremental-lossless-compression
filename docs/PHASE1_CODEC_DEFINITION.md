@@ -1,6 +1,10 @@
 # Phase 1 — Encoding, Decoding, and Cost Definition
 
-Updated: 2026-11-02. Scope: fixed B and n, matching encoder/decoder, no transmission noise, and no outer recompression. Concrete byte representations and experiment procedures are recorded in experiment/.
+Updated: 2026-11-10. Scope: fixed B and n, matching encoder/decoder, no transmission noise, and no outer recompression. Concrete byte representations and experiment procedures are recorded in experiment/.
+
+VCDIFF [1] is a standard format for encoding data relative to a reference.
+The algorithms below define this project's
+fixed-position XOR representation, reference rules, and cost accounting.
 
 ## 1. Paired encoder and decoder
 
@@ -64,11 +68,11 @@ These calculations describe the stated storage model. The pilot separately recor
 
 ## 3. File and delivery sizes
 
-Let P be the delivered decoder implementation, including required nonshared files. The common preinstalled runtime is excluded from delivery size; the pilot's decoder files and shared runtime are specified in the [run settings](../experiment/PHASE1_RUN_SETTINGS.md#memory-and-decoder-delivery).
+Let $P$ be the decoder package delivered to the receiver, including required nonshared files. The common preinstalled runtime is excluded from delivery size; the pilot's decoder files and shared runtime are specified in the [run settings](../experiment/PHASE1_RUN_SETTINGS.md#memory-and-decoder-delivery). For one archive $A$ and one copy of $P$:
 
 \[
 \boxed{\text{total delivery bytes}
-=|A|_{\mathrm{bytes}}+|P|_{\mathrm{bytes}}+\varepsilon.}
+=|P|_{\mathrm{bytes}}+|A|_{\mathrm{bytes}}+\varepsilon.}
 \]
 
 \(|P|_{\mathrm{bytes}}\) sums the delivered decoder file lengths. With no outer wrapper, \(\varepsilon=0\). Otherwise, with no outer recompression,
@@ -79,6 +83,16 @@ Let P be the delivered decoder implementation, including required nonshared file
 \]
 
 Only outer headers, file-directory entries, manifests, and alignment padding belong to \(\varepsilon\). Headers inside A are already in \(|A|_{\mathrm{bytes}}\). Same inner encoding does not guarantee equal outer padding; ordinary folders add no file-content bytes under this logical-byte measurement.
+
+For $m$ archives $A_0,\ldots,A_{m-1}$ sharing one delivered copy of $P$, with no outer wrapper ($\varepsilon=0$), define their combined delivery cost as
+
+$$
+C_{\mathrm{shared}}
+=\underbrace{\lvert P\rvert_{\mathrm{bytes}}}_{\text{one copy of }P}
++\sum_{t=0}^{m-1}\lvert A_t\rvert_{\mathrm{bytes}}.
+$$
+
+The package contribution per archive is $\lvert P\rvert_{\mathrm{bytes}}/m$; this is an allocation of the one fixed package cost, not the full average delivery cost. Summing $m$ single-archive delivery costs instead charges $m$ copies of $P$.
 
 ## 4. Algorithm 1 — First-record reference
 
@@ -365,3 +379,55 @@ The listed decoder buffers use \(O(Bn+8|A|_{\mathrm{bytes}}+w)\) bits; no column
 ## 7. Byte-representation costs
 
 The byte-encoding/decoding terms account for the selected representation and its temporary workspace. Raw packing is a valid lossless representation; an additional compressor is not required by the paired-codec definition. Concrete implementation costs belong with the [archive format](../experiment/PHASE1_ARCHIVE_FORMAT.md) and [experiment workflow](../experiment/PHASE1_EXPERIMENT_DRAFT_V1.md).
+
+### 7.1 Zlib-compressed differences
+
+The added methods `first_zlib`, `best_observed_zlib`, and `majority_zlib`
+use the reference rules in Sections 4–6. They share one byte representation:
+pack the complete difference matrix in row order, then compress it as one
+zlib stream. The stream uses the zlib wrapper [2] and DEFLATE compressed
+data [3]. Store the project header and packed reference explicitly.
+
+\[
+A=H\Vert\operatorname{pack}(r)
+\Vert\operatorname{zlib}\!\left(\operatorname{pack}(\delta)\right).
+\]
+
+The [zlib-difference format](../experiment/PHASE1_ZLIB_DIFFERENCE_FORMAT.md)
+defines the boundaries, compression settings, and strict recovery checks.
+The original `first`, `best_observed`, and `majority` methods retain their
+raw-difference format; `raw` and direct-input `zlib` also remain available.
+
+For a fixed input, the header and reference lengths are fixed. The reference
+contents and compressed difference length can change with the candidate.
+`best_observed_zlib` minimizes the complete archive length, including the
+zlib header and trailer. Equal lengths retain the earlier candidate.
+Every candidate's compression belongs to encoding time. Majority still
+minimizes Hamming cost $J$; it need not minimize complete archive length.
+
+The three added methods use a common decoder. It reads the stored reference,
+decompresses the differences, and reconstructs the input. Compression and
+decompression belong to the byte-encoding and byte-decoding cost terms;
+their workspace also contributes to memory use. The earlier symbolic
+bounds retain these workspace terms rather than treating zlib as free.
+
+The public calls are `encode(X, method)`, `decode(A, method)`, and
+`extract_reference(A, method="first")`. Pass the added method name when
+reading a zlib-difference archive. The method is pre-shared; no method or
+format tag is added to the eight-byte header.
+
+Notebook 03 records the design, small examples, and completed eight-method
+pilot analysis. Notebook 04 records the separate confirmation run and
+Phase 1 summary. The [experiment outline](../experiment/PHASE1_EXPERIMENT_DRAFT_V1.md)
+identifies the saved runs.
+
+Decoder package $P$ still consists of the complete `__init__.py` and
+`codecs.py` files. Count their actual bytes and hashes for the implementation
+used in each run. The historical package size is not a fixed cost for this
+new implementation.
+
+## References
+
+1. Korn et al. (2002). [RFC 3284: VCDIFF](https://www.rfc-editor.org/rfc/rfc3284.html), Sections 1 and 3.
+2. Deutsch and Gailly (1996). [RFC 1950: ZLIB Compressed Data Format](https://www.rfc-editor.org/rfc/rfc1950.html), Section 2.
+3. Deutsch (1996). [RFC 1951: DEFLATE Compressed Data Format](https://www.rfc-editor.org/rfc/rfc1951.html), Section 3.

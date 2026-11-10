@@ -1,6 +1,11 @@
 import numpy as np
 
-from reference_delta.codecs import METHODS, REFERENCE_METHODS
+from reference_delta.codecs import (
+    ALL_METHODS,
+    ALL_REFERENCE_METHODS,
+    METHODS,
+    REFERENCE_METHODS,
+)
 from reference_delta.data import generate_batch
 from reference_delta.runner import run_batch
 
@@ -111,3 +116,69 @@ def test_report_survives_json_roundtrip(tmp_path):
         restored = json.load(file)
 
     assert restored == report
+
+
+def test_eight_methods_share_input_and_forward_codec_options(monkeypatch):
+    batch = generate_batch(5, 73, k=4, batch_index=0, stage_id=1)
+    X = batch["X"]
+    original = X.copy()
+    encode_calls = {method: 0 for method in ALL_METHODS}
+    decode_calls = {method: 0 for method in ALL_METHODS}
+    extracted_methods = []
+    original_encode = runner.encode
+    original_decode = runner.decode
+    original_extract = runner.extract_reference
+
+    def checked_encode(matrix, method, **kwargs):
+        assert matrix is X  # Paired comparisons must share the same batch.
+        assert kwargs == {"zlib_level": 1, "zlib_wbits": 9}
+        encode_calls[method] += 1
+        return original_encode(matrix, method, **kwargs)
+
+    def checked_decode(archive, method, **kwargs):
+        assert kwargs == {"zlib_wbits": 9}
+        decode_calls[method] += 1
+        return original_decode(archive, method, **kwargs)
+
+    def checked_extract(archive, method, **kwargs):
+        assert kwargs == {"zlib_wbits": 9}
+        extracted_methods.append(method)
+        return original_extract(archive, method, **kwargs)
+
+    monkeypatch.setattr(runner, "encode", checked_encode)
+    monkeypatch.setattr(runner, "decode", checked_decode)
+    monkeypatch.setattr(runner, "extract_reference", checked_extract)
+
+    report = runner.measure_batch(
+        batch, methods=ALL_METHODS, zlib_level=1, zlib_wbits=9,
+        warmup_runs=1, repeats=2,
+    )
+    rows = {row["method"]: row for row in report["results"]}
+    assert list(rows) == list(ALL_METHODS)
+    assert report["codec_settings"] == {
+        "methods": list(ALL_METHODS), "zlib_level": 1, "zlib_wbits": 9,
+    }
+    assert all(row["roundtrip_ok"] for row in rows.values())
+    assert set(extracted_methods) == set(ALL_REFERENCE_METHODS)
+    assert len(extracted_methods) == 6
+
+    counts = X.sum(axis=0, dtype=np.uint64)
+    minimum_J = int(np.minimum(counts, X.shape[0] - counts).sum())
+    assert rows["majority"]["hamming_cost"] == minimum_J
+    assert rows["majority_zlib"]["hamming_cost"] == minimum_J
+    assert rows["first_zlib"]["hamming_cost"] == rows["first"]["hamming_cost"]
+    assert all(rows[method]["hamming_cost"] >= minimum_J for method in ALL_REFERENCE_METHODS)
+    assert rows["best_observed_zlib"]["archive_bytes"] <= rows["first_zlib"]["archive_bytes"]
+    assert rows["raw"]["hamming_cost"] is None
+    assert rows["zlib"]["hamming_cost"] is None
+    assert np.array_equal(X, original)
+
+    # Initial correctness, one warmup, then two complete E/D measurements.
+    assert set(encode_calls.values()) == {4}
+    assert set(decode_calls.values()) == {4}
+    assert len(report["timings"]) == 16
+    methods = list(ALL_METHODS)
+    for repeat in range(2):
+        samples = [item for item in report["timings"] if item["repeat"] == repeat]
+        assert [item["method"] for item in samples] == methods[repeat:] + methods[:repeat]
+        assert [item["order_position"] for item in samples] == list(range(8))

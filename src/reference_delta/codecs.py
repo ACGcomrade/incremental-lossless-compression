@@ -1,8 +1,8 @@
 """Phase 1 codecs: an eight-byte shape header followed by packed binary data.
 
-All public encoders return complete archives. Reference methods share one
-decoder and store their differences directly, without residual compression.
-The method identifier is supplied by the run configuration, not the archive.
+All public encoders return complete archives. Reference methods store their
+differences either directly or in one zlib stream. Selection methods share a
+decoder within each format. The caller supplies the method, not the archive.
 """
 
 from __future__ import annotations
@@ -15,19 +15,30 @@ import numpy as np
 from numpy.typing import NDArray
 
 
-Method = Literal["raw", "zlib", "first", "best_observed", "majority"]
+Method = Literal[
+    "raw", "zlib", "first", "best_observed", "majority",
+    "first_zlib", "best_observed_zlib", "majority_zlib",
+]
+# Keep the original pilot's method sets and default byte formats unchanged.
 METHODS: tuple[Method, ...] = (
     "raw", "zlib", "first", "best_observed", "majority"
 )
 REFERENCE_METHODS: tuple[Method, ...] = ("first", "best_observed", "majority")
+ZLIB_REFERENCE_METHODS: tuple[Method, ...] = (
+    "first_zlib", "best_observed_zlib", "majority_zlib"
+)
+ALL_METHODS: tuple[Method, ...] = METHODS + ZLIB_REFERENCE_METHODS
+ALL_REFERENCE_METHODS: tuple[Method, ...] = (
+    REFERENCE_METHODS + ZLIB_REFERENCE_METHODS
+)
 HEADER_BYTES = 8
 _HEADER = struct.Struct(">II")
 _MAX_DIMENSION = (1 << 32) - 1
 
 
 def _validate_method(method: str) -> None:
-    if method not in METHODS:
-        raise ValueError(f"Unknown method {method!r}; expected one of {METHODS}.")
+    if method not in ALL_METHODS:
+        raise ValueError(f"Unknown method {method!r}; expected one of {ALL_METHODS}.")
 
 
 def _validate_matrix(matrix: NDArray[np.uint8]) -> tuple[int, int]:
@@ -45,11 +56,11 @@ def _validate_matrix(matrix: NDArray[np.uint8]) -> tuple[int, int]:
 
 def _pack_bits(values: NDArray[np.uint8]) -> bytes:
     """Flatten in row order, then pack once, zero-padding the final byte."""
-    return np.packbits(values.reshape(-1, order="C"), 
+    return np.packbits(values.reshape(-1, order="C"),
                        bitorder="big").tobytes()
 
 
-def _unpack_bits(packed: bytes | memoryview, bit_count: int) -> NDArray[np.uint8]:
+def _validate_packed_bits(packed: bytes | memoryview, bit_count: int) -> None:
     expected_bytes = (bit_count + 7) // 8
     if len(packed) != expected_bytes:
         raise ValueError(
@@ -58,6 +69,10 @@ def _unpack_bits(packed: bytes | memoryview, bit_count: int) -> NDArray[np.uint8
     padding_bits = (-bit_count) % 8
     if padding_bits and packed[-1] & ((1 << padding_bits) - 1):
         raise ValueError("Unused padding bits must be zero.")
+
+
+def _unpack_bits(packed: bytes | memoryview, bit_count: int) -> NDArray[np.uint8]:
+    _validate_packed_bits(packed, bit_count)
     return np.unpackbits(
         np.frombuffer(packed, dtype=np.uint8), count=bit_count, bitorder="big"
     )
@@ -75,9 +90,14 @@ def _read_header(archive: bytes) -> tuple[int, int]:
 
 
 def _reference_parts(
-    archive: bytes, rows: int, n_bits: int
+    archive: bytes, rows: int, n_bits: int, *, compressed: bool = False
 ) -> tuple[memoryview, memoryview]:
     reference_end = HEADER_BYTES + (n_bits + 7) // 8
+    if compressed:
+        if len(archive) <= reference_end:
+            raise ValueError("The reference archive needs a complete reference and stream.")
+        view = memoryview(archive)
+        return view[HEADER_BYTES:reference_end], view[reference_end:]
     expected_bytes = reference_end + (rows * n_bits + 7) // 8
     if len(archive) != expected_bytes:
         raise ValueError(
@@ -88,10 +108,41 @@ def _reference_parts(
     return view[HEADER_BYTES:reference_end], view[reference_end:]
 
 
+def _compress_zlib(packed: bytes, *, level: int, wbits: int) -> bytes:
+    # Each call creates and finishes one independent stream, including trials.
+    compressor = zlib.compressobj(level=level, wbits=wbits)
+    return compressor.compress(packed) + compressor.flush()
+
+
+def _decompress_zlib(
+    packed: bytes | memoryview, expected_bytes: int, *, wbits: int
+) -> bytes:
+    """Require one complete stream of exactly the header-declared size."""
+    try:
+        stream = zlib.decompressobj(wbits=wbits)
+        # Detect an oversized payload without inflating all of its contents.
+        result = stream.decompress(packed, max_length=expected_bytes + 1)
+    except zlib.error as error:
+        raise ValueError("Invalid zlib archive content.") from error
+    if len(result) != expected_bytes:
+        raise ValueError(
+            f"Expected {expected_bytes} decompressed bytes, received {len(result)}."
+        )
+    if not stream.eof:
+        raise ValueError("The zlib stream is incomplete.")
+    if stream.unused_data or stream.unconsumed_tail:
+        raise ValueError("The archive must contain exactly one zlib stream.")
+    return result
+
+
 def _encode_reference_candidate(
     matrix: NDArray[np.uint8],
     reference: NDArray[np.uint8],
     differences: NDArray[np.uint8],
+    *,
+    compress_differences: bool = False,
+    zlib_level: int = 6,
+    zlib_wbits: int = 15,
 ) -> bytes:
     """Construct every difference and serialize one complete candidate file.
 
@@ -99,11 +150,17 @@ def _encode_reference_candidate(
     explicit makes the required full trials observable in tests.
     """
     np.bitwise_xor(matrix, reference, out=differences)
+    packed_reference = _pack_bits(reference)
+    packed_differences = _pack_bits(differences)
+    if compress_differences:
+        packed_differences = _compress_zlib(
+            packed_differences, level=zlib_level, wbits=zlib_wbits
+        )
     return b"".join(
         (
             _HEADER.pack(*matrix.shape),
-            _pack_bits(reference),
-            _pack_bits(differences),
+            packed_reference,
+            packed_differences,
         )
     )
 
@@ -117,9 +174,9 @@ def encode(
 ) -> bytes:
     """Encode X without modifying it; return only the complete archive bytes.
 
-    ``best_observed`` deliberately constructs and serializes every candidate,
-    although raw-difference files have equal lengths. Strict comparison keeps
-    the earliest candidate. Its difference buffer is reused across trials.
+    Both best-observed variants serialize every complete candidate, including
+    compression for ``best_observed_zlib``. Strict comparison keeps the earliest
+    tie. The difference buffer is reused; the winning archive is returned as is.
     """
     _validate_method(method)
     rows, _ = _validate_matrix(X)
@@ -127,16 +184,22 @@ def encode(
     if method in ("raw", "zlib"):
         packed = _pack_bits(X)
         if method == "zlib":
-            compressor = zlib.compressobj(level=zlib_level, wbits=zlib_wbits)
-            packed = compressor.compress(packed) + compressor.flush()
+            packed = _compress_zlib(packed, level=zlib_level, wbits=zlib_wbits)
         return _HEADER.pack(*X.shape) + packed
 
-    if method == "best_observed":
+    candidate_options = {
+        "compress_differences": method in ZLIB_REFERENCE_METHODS,
+        "zlib_level": zlib_level,
+        "zlib_wbits": zlib_wbits,
+    }
+    if method in ("best_observed", "best_observed_zlib"):
         differences = np.empty_like(X, order="C")
         best_archive: bytes | None = None
         for i in range(rows):
             reference = X[i].copy()
-            candidate = _encode_reference_candidate(X, reference, differences)
+            candidate = _encode_reference_candidate(
+                X, reference, differences, **candidate_options
+            )
             if best_archive is None or len(candidate) < len(best_archive):
                 best_archive = candidate
             # Do not keep a losing archive alive while creating the next one.
@@ -144,14 +207,14 @@ def encode(
         assert best_archive is not None  # Positive B was validated above.
         return best_archive
 
-    if method == "first":
+    if method in ("first", "first_zlib"):
         reference = X[0].copy()
     else:  # majority
         counts = X.sum(axis=0, dtype=np.uint64)
         reference = (counts > rows // 2).astype(np.uint8)
         del counts
     differences = np.empty_like(X, order="C")
-    return _encode_reference_candidate(X, reference, differences)
+    return _encode_reference_candidate(X, reference, differences, **candidate_options)
 
 
 def decode(
@@ -162,16 +225,21 @@ def decode(
 ) -> NDArray[np.uint8]:
     """Return a newly reconstructed uint8 matrix using archive dimensions.
 
-    Reference selection is never repeated during decoding. All three reference
-    methods have exactly the same decoding path.
+    Reference selection is never repeated during decoding. The three selection
+    methods share a decoder for each difference format; the caller chooses it.
     """
     _validate_method(method)
     rows, n_bits = _read_header(archive)
-    if method in REFERENCE_METHODS:
+    if method in ALL_REFERENCE_METHODS:
+        compressed = method in ZLIB_REFERENCE_METHODS
         packed_reference, packed_differences = _reference_parts(
-            archive, rows, n_bits
+            archive, rows, n_bits, compressed=compressed
         )
         reference = _unpack_bits(packed_reference, n_bits)
+        if compressed:
+            packed_differences = _decompress_zlib(
+                packed_differences, (rows * n_bits + 7) // 8, wbits=zlib_wbits
+            )
         differences = _unpack_bits(packed_differences, rows * n_bits).reshape(
             rows, n_bits
         )
@@ -179,30 +247,34 @@ def decode(
 
     packed = memoryview(archive)[HEADER_BYTES:]
     if method == "zlib":
-        expected_bytes = (rows * n_bits + 7) // 8
-        try:
-            stream = zlib.decompressobj(wbits=zlib_wbits)
-            # One extra byte distinguishes an oversized payload without
-            # materializing all data beyond the dimensions in the header.
-            packed = stream.decompress(packed, max_length=expected_bytes + 1)
-        except zlib.error as error:
-            raise ValueError("Invalid zlib archive content.") from error
-        if len(packed) != expected_bytes:
-            raise ValueError(
-                f"Expected {expected_bytes} decompressed bytes, "
-                f"received {len(packed)}."
-            )
-        if not stream.eof:
-            raise ValueError("The zlib stream is incomplete.")
-        if stream.unused_data or stream.unconsumed_tail:
-            raise ValueError("The archive must contain exactly one zlib stream.")
+        packed = _decompress_zlib(
+            packed, (rows * n_bits + 7) // 8, wbits=zlib_wbits
+        )
     return _unpack_bits(packed, rows * n_bits).reshape(rows, n_bits)
 
 
-def extract_reference(archive: bytes) -> NDArray[np.uint8]:
-    """Read a reference archive's reference for diagnostics outside timing."""
+def extract_reference(
+    archive: bytes, method: Method = "first", *, zlib_wbits: int = 15
+) -> NDArray[np.uint8]:
+    """Read the stored reference for diagnostics, without selecting it again.
+
+    One-argument calls retain the original raw-difference format. Compressed
+    differences are validated using the selected stream settings; no matrix
+    reconstruction or new reference search is performed.
+    """
+    _validate_method(method)
+    if method not in ALL_REFERENCE_METHODS:
+        raise ValueError("Reference extraction requires a reference method.")
     rows, n_bits = _read_header(archive)
-    packed_reference, _ = _reference_parts(archive, rows, n_bits)
+    compressed = method in ZLIB_REFERENCE_METHODS
+    packed_reference, packed_differences = _reference_parts(
+        archive, rows, n_bits, compressed=compressed
+    )
+    if compressed:
+        packed_differences = _decompress_zlib(
+            packed_differences, (rows * n_bits + 7) // 8, wbits=zlib_wbits
+        )
+        _validate_packed_bits(packed_differences, rows * n_bits)
     return _unpack_bits(packed_reference, n_bits)
 
 

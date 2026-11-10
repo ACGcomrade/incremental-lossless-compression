@@ -1,6 +1,6 @@
 # Phase 1 — Mathematical Method
 
-Updated: 2026-11-03. Status: mathematical basis; numerical experiment settings and the concrete file format are recorded in experiment/.
+Updated: 2026-11-10. Status: mathematical basis; numerical experiment settings and the concrete file format are recorded in experiment/.
 
 ## 1. Input and controlled variables
 
@@ -31,6 +31,11 @@ s=x_1\Vert\cdots\Vert x_B,\quad |s|=Bn.
 Here \(\Vert\) denotes concatenation. Within each comparison: **X fixed, r varies** — identical segmentation, bit order, and record order. Tails and padding are deferred to the format.
 
 ## 2. Reference, difference, and reconstruction
+
+Encoding data relative to a reference is an established compression approach;
+RFC 3284 describes it through the VCDIFF format [1]. This project defines
+fixed-position XOR differences and its own archive layout. The equations
+below specify that model.
 
 \[
 r\in\mathbb F_2^n,\qquad \delta_i=x_i\oplus r,
@@ -69,7 +74,7 @@ J_X(r)=\sum_{i=1}^{B}\sum_{j=1}^{n}\mathbf1\{x_{ij}\ne r_j\}
 =\sum_{j=1}^{n}\ell_j(r_j).
 \]
 
-Each bit minimizes its column independently. Choose zero on ties:
+Each bit minimizes its column independently. Choose zero when the zero and one counts are equal:
 
 \[
 r_j^*:=r_j^{\mathrm{maj}}=
@@ -82,7 +87,7 @@ r_j^*:=r_j^{\mathrm{maj}}=
 =\sum_{j=1}^{n}\min(a_j,B-a_j).}
 \]
 
-The minimization allows all binary references; r* may be absent from the input.
+The minimization allows all binary references; r* need not be a row of the input.
 
 ## 5. Exact difference from the majority cost
 
@@ -231,3 +236,7 @@ Decoder delivery costs, operation counts, and running-memory bounds are defined 
 Fixed-B reference comparison → common lossless format → exact-recovery checks and complete-size measurements.
 
 The [data definition](PHASE1_DATA_DEFINITION.md) specifies the generation model. Pilot settings, comparison methods, raw-difference archive layout, and remaining decisions are tracked in the [Phase 1 outline](../experiment/PHASE1_EXPERIMENT_DRAFT_V1.md).
+
+## References
+
+1. Korn et al. (2002). [RFC 3284: The VCDIFF Generic Differencing and Compression Data Format](https://www.rfc-editor.org/rfc/rfc3284.html), Sections 1 and 3.
