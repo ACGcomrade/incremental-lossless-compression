@@ -1,0 +1,302 @@
+% Compile with XeLaTeX (two passes), or use scripts/build_pdfs.py.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{fontspec}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{booktabs,longtable,array}
+\usepackage{ragged2e}
+\usepackage{parskip}
+\usepackage{needspace}
+\usepackage{titlesec}
+\usepackage{fvextra}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+\urlstyle{tt}
+\hypersetup{pdftitle={Phase 1 Reproduction Guide},pdfcreator={XeLaTeX}}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\key}[1]{\mbox{\texttt{\detokenize{#1}}}}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{7pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\titlespacing*{\section}{0pt}{16pt plus 2pt minus 2pt}{7pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 2pt minus 1pt}{5pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\DefineVerbatimEnvironment{commands}{Verbatim}{%
+  fontsize=\fontsize{8.5}{11}\selectfont,
+  samepage=true,breaklines=false}
+\newcommand{\guidepart}[1]{\Needspace{5\baselineskip}\section{#1}}
+\newcommand{\step}[1]{\Needspace{4\baselineskip}\subsection{#1}}
+
+\begin{document}
+
+{\LARGE\bfseries Phase 1 Reproduction Guide}\par
+\vspace{3pt}
+Run the three Phase 1 experiments from their JSON configurations, then
+use the notebooks to analyze the new results. The
+\href{PHASE1_EXPERIMENT_SETTING.pdf}{experiment setting},
+\href{../docs/PHASE1_DATA_DEFINITION.pdf}{data definition}, and
+\href{../docs/PHASE1_CODEC_DEFINITION.pdf}{codec definition}
+describe the experimental design and methods.
+
+\guidepart{Prepare the environment}
+
+Open a terminal in the project root and run:
+\begin{commands}
+sh scripts/bootstrap.sh
+\end{commands}
+The script installs the project-local \texttt{uv}, creates the Python 3.13
+environment, installs the dependencies from \path{uv.lock}, and registers
+the \texttt{Python (ReferenceDelta)} notebook kernel.
+
+Check the installation:
+\begin{commands}
+./scripts/uv run --locked python -m pytest -q
+\end{commands}
+
+\guidepart{Read the configurations}
+
+The three configuration files are in \path{experiment/}.
+Each batch contains \(B=31\) records of \(n=2048\) bits.
+For every integer \(k\) in \texttt{p\_indices}, the flip probability is
+\(p=k/\texttt{p\_denominator}\).
+
+{\small
+\begin{longtable}{@{}L{55mm}C{18mm}C{25mm}C{22mm}C{15mm}C{15mm}@{}}
+\toprule
+Configuration & Methods & Probability grid & Batches per \(p\) & Total batches & Stage ID \\
+\midrule
+\endhead
+\href{phase1-pilot.json}{\path{phase1-pilot.json}} & 5 & 0--0.50\newline step 0.05 & 10 & 110 & 0 \\
+\href{phase1-zlib-differences.json}{\path{phase1-zlib-differences.json}} & 8 & 0--0.50\newline step 0.05 & 10 & 110 & 1 \\
+\href{phase1-experiment.json}{\path{phase1-experiment.json}} & 8 & 0--0.50\newline step 0.01 & 50 & 2,550 & 2 \\
+\bottomrule
+\end{longtable}}
+
+The five-method pilot uses \texttt{raw}, \texttt{zlib}, \texttt{first},
+\texttt{best\_observed}, and \texttt{majority}. The other two experiments
+also use \texttt{first\_zlib}, \texttt{best\_observed\_zlib}, and
+\texttt{majority\_zlib}. Every method receives the same input within a batch.
+
+{\small
+\begin{longtable}{@{}L{66mm}L{100mm}@{}}
+\toprule
+JSON field & Value and use \\
+\midrule
+\endhead
+\key{random.root_seed}\newline \key{random.bit_generator} &
+\texttt{20261102}, \texttt{PCG64}. Input streams use the root seed, stage ID, probability index, batch index, and component ID. \\
+\key{zlib.level}, \key{zlib.wbits} & \texttt{6}, \texttt{15}. Compression level and window setting. \\
+\key{timing.warmup_runs}\newline \key{timing.repeats} &
+\texttt{1}, \texttt{5}. Each method is warmed up once, then measured five times. \\
+\key{timing.clock}, \key{timing.summary} &
+\texttt{perf\_counter\_ns}, \texttt{median}. Each batch report retains the five measurements and their median. \\
+\path{timing.method_order} & \texttt{rotate\_per\_repeat}. Rotate method order between measurement repetitions. \\
+\path{batch_order} & Pilots group batches by probability. The full experiment uses \texttt{shuffled\_p\_blocks} with seed \texttt{20261110}: each block visits every probability once in shuffled order. \\
+\bottomrule
+\end{longtable}}
+
+The full experiment adds an \texttt{analysis} object. Notebook 04 reads
+these fields from the configuration saved with the run.
+
+{\small
+\begin{longtable}{@{}L{66mm}L{100mm}@{}}
+\toprule
+Field within \texttt{analysis} & Value and use \\
+\midrule
+\endhead
+\key{primary_p_numerator}\newline \key{primary_p_denominator} & \texttt{10}, \texttt{100}. The detailed example uses \(p=0.10\). \\
+\key{bootstrap.resamples}\newline \key{bootstrap.seed} & \texttt{10000}, \texttt{20261111}. Number of resamples and analysis root seed. \\
+\path{bootstrap.confidence} & \texttt{0.95}. Confidence level for paired mean differences. \\
+\key{bootstrap.method}\newline \key{bootstrap.quantile_method} & \texttt{percentile}, \texttt{linear}. Bootstrap interval and quantile calculation. \\
+\path{pilot_run_id} & Directory name of the new eight-method pilot, set in Section~\ref{run-full}. \\
+\key{planning_half_width_bytes}\newline \key{planning_max_pilot_paired_sd_bytes} & \texttt{20}, \texttt{61.312406}. Recorded half-width target and pilot standard deviation used to plan the sample count. The chosen count is \texttt{batches\_per\_p = 50}. \\
+\bottomrule
+\end{longtable}}
+
+The \texttt{comparisons} list pairs results from the same batch.
+The comparison index, analysis seed, and probability index identify
+each bootstrap stream.
+
+{\small
+\begin{longtable}{@{}C{12mm}L{57mm}L{57mm}L{25mm}@{}}
+\toprule
+Index & Method & Baseline & Role \\
+\midrule
+\endhead
+0 & \texttt{majority\_zlib} & \texttt{zlib} & Primary \\
+1 & \texttt{majority\_zlib} & \texttt{first\_zlib} & Descriptive \\
+2 & \texttt{best\_observed\_zlib} & \texttt{first\_zlib} & Descriptive \\
+3 & \texttt{majority\_zlib} & \texttt{best\_observed\_zlib} & Descriptive \\
+\bottomrule
+\end{longtable}}
+
+\guidepart{Run the experiments}
+
+\step{Run the two pilots}
+
+Run the five-method pilot:
+\begin{commands}
+./scripts/uv run --locked python -m reference_delta.pilot --config experiment/phase1-pilot.json
+\end{commands}
+Then run the eight-method pilot:
+\begin{commands}
+./scripts/uv run --locked python -m reference_delta.pilot --config experiment/phase1-zlib-differences.json
+\end{commands}
+Each command prints a \texttt{Saved run:} path. Its final directory name
+is the run ID. Record both IDs for the notebooks. Pilot runs are saved
+under \mbox{\path{experiment/results/pilot/}}.
+
+\step{Run the full experiment}\label{run-full}
+
+Create a configuration copy for this run:
+\begin{commands}
+cp experiment/phase1-experiment.json experiment/phase1-reproduction.json
+\end{commands}
+In the copy, set \texttt{analysis.pilot\_run\_id} to the new eight-method
+pilot ID. Keep the other values, then run:
+\begin{commands}
+./scripts/uv run --locked python -m reference_delta.pilot --config experiment/phase1-reproduction.json
+\end{commands}
+The run is saved in \mbox{\path{experiment/results/confirmation/}}.
+Record its ID.
+
+\step{Check the saved outputs}
+
+The terminal summary and \path{manifest.json} should report
+\texttt{status = complete} with these counts:
+
+{\small
+\begin{longtable}{@{}L{67mm}C{28mm}C{30mm}C{30mm}@{}}
+\toprule
+Experiment & Batches & Method results & Timing records \\
+\midrule
+\endhead
+Five-method pilot & 110 & 550 & 2,750 \\
+Eight-method pilot & 110 & 880 & 4,400 \\
+Full experiment & 2,550 & 20,400 & 102,000 \\
+\bottomrule
+\end{longtable}}
+
+Each run directory contains these files:
+
+{\small
+\begin{longtable}{@{}L{44mm}L{122mm}@{}}
+\toprule
+File or directory & Content \\
+\midrule
+\endhead
+\path{config.json} & Exact configuration file used for the run. \\
+\path{manifest.json} & Completion status, counts, file inventory, configuration and schedule hashes, and report hashes. \\
+\path{schedule.json} & Ordered list of probability indices and batch indices. \\
+\path{inputs/} & Generated input batches saved in the raw archive format. \\
+\path{batches/} & One JSON report per batch: input hash, encoded-output hashes, archive sizes, Hamming costs, recovery checks, timing samples, memory measurements, and runtime versions. \\
+\path{source/} & Copies of the available implementation and environment files. \\
+\bottomrule
+\end{longtable}}
+
+\guidepart{Analyze the new runs with the notebooks}
+
+Start JupyterLab:
+\begin{commands}
+./scripts/uv run --locked jupyter lab
+\end{commands}
+Open the notebooks in \path{notebooks/} and select
+\texttt{Python (ReferenceDelta)}. Set the run IDs below, then restart
+the kernel and run all cells in order.
+
+{\small
+\begin{longtable}{@{}L{17mm}L{47mm}L{98mm}@{}}
+\toprule
+Notebook & Purpose & Run selection \\
+\midrule
+\endhead
+\href{../notebooks/01_phase1_worked_examples.ipynb}{01} & Worked examples of encoding and recovery & Run the examples directly. \\
+\href{../notebooks/02_phase1_uncompressed_differences.ipynb}{02} & Uncompressed differences & Set \texttt{RUN\_ID} to the five-method pilot ID. \\
+\href{../notebooks/03_phase1_zlib_differences.ipynb}{03} & Zlib-compressed differences & Set \texttt{RUN\_ID} to the eight-method pilot ID. Its \texttt{config\_path} points to \path{experiment/phase1-zlib-differences.json}. \\
+\href{../notebooks/04_phase1_full_experiment_and_analysis.ipynb}{04} & Full experiment and pilot comparison & Set \texttt{RUN\_ID} to the full-experiment ID. The notebook reads the pilot ID from the saved \path{analysis.pilot_run_id}. \\
+\bottomrule
+\end{longtable}}
+
+Notebooks 02--04 use \texttt{load\_run} to check the selected run's
+configuration, batch coverage, input and report hashes, and recorded
+measurements. Notebook 03 also compares its requested configuration with
+the saved configuration. When using a custom pilot configuration, point
+\texttt{config\_path} to that file.
+
+The notebooks export figures and tables to
+\path{experiment/results/analysis/}, in a directory named after the
+selected run. Notebook 04 includes archive-size summaries, paired
+comparisons at \(p=0.10\), and time, memory, and delivery-size results.
+
+\guidepart{Verify the results}
+
+\step{Replay each new run}
+
+For each of the three runs, set \texttt{RUN\_DIR} to its saved path and
+\texttt{REPORT} to a new verification filename. Replace
+\texttt{YOUR\_RUN\_ID} in this full-experiment example with the printed ID:
+\begin{commands}
+RUN_DIR='experiment/results/confirmation/YOUR_RUN_ID'
+REPORT='experiment/verification/YOUR_RUN_ID.json'
+./scripts/uv run --locked python -m reference_delta.replay "$RUN_DIR" --output "$REPORT"
+\end{commands}
+For the two pilots, use their paths under \path{experiment/results/pilot/}.
+The replay regenerates inputs and runs every configured codec. It compares
+input bytes and hashes, encoded hashes and sizes, Hamming costs, and full
+decoded matrices. The report also compares recorded and current runtime
+versions.
+
+A successful report has \texttt{status = passed}. Input-match counts
+equal the batch count; archive-size, archive-hash, and recovery counts
+equal the method-result count. \texttt{not\_recorded} is empty for new runs.
+
+\step{Read the verification by level}
+
+All recorded SHA-256 values use full 64-character hexadecimal strings.
+
+{\small
+\begin{longtable}{@{}L{31mm}L{76mm}L{55mm}@{}}
+\toprule
+Level & Check & Result established \\
+\midrule
+\endhead
+Configuration & \texttt{load\_run} compares the saved configuration and schedule with their SHA-256 values in the manifest. & The saved file bytes match the run's recorded fingerprints. \\
+Input data & Replay regenerates each batch from its configuration and seed identifiers, then compares bytes and SHA-256. & The generated input is identical to the saved input. \\
+Encoded data & Replay checks encoded SHA-256, byte length, Hamming cost where applicable, and actual decoding. & Encoded bytes match their recorded fingerprints, and decoding recovers the full input. \\
+Statistics & Run the notebooks with the same records, analysis settings, and implementation; compare exported numeric tables. & Statistical values and the data plotted in figures agree. \\
+Performance & Repeat the experiment's timing and memory procedure; compare the recorded summaries and runtime environment. & Time and memory describe the new run on that machine. Values can vary with machine and runtime conditions. \\
+\bottomrule
+\end{longtable}}
+
+\guidepart{Phase 1 limitations}
+
+Phase 1 has the following limitations in its saved records.
+
+{\small
+\begin{longtable}{@{}L{47mm}L{35mm}L{80mm}@{}}
+\toprule
+Missing original record & Scope & Verification limit \\
+\midrule
+\endhead
+Report-file SHA-256 & 2,770 batch reports & Historical report-file bytes have no original fingerprint for comparison. \\
+Encoded-output SHA-256 & 21,830 method results & Historical encoded-byte equality remains unverified; sizes, costs, and recovery were checked by replay. \\
+Configuration SHA-256 & Both pilots & Saved pilot configurations have no original file fingerprint. \\
+Frozen execution schedule and its SHA-256 & Both pilots & Execution order has no separately frozen schedule record. \\
+\bottomrule
+\end{longtable}}
+
+The pilot results and reports remain suitable for evaluating Phase 1
+because the code can regenerate the inputs and check archive sizes,
+Hamming costs, and recovery despite the missing SHA-256 records.
+Later phases will use SHA-256 verification to compare reproduced results
+with their recorded fingerprints quickly and precisely.
+
+\end{document}

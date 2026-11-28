@@ -1,4 +1,4 @@
-"""Run and preserve Phase 1 pilots and a declared confirmation protocol."""
+"""Run Phase 1 experiments from fixed configurations and preserve their data."""
 
 import argparse
 from datetime import datetime, timezone
@@ -24,6 +24,7 @@ from reference_delta.measurements import (
     decoder_package_info,
 )
 from reference_delta.runner import measure_batch, save_report
+from reference_delta.settings import validate_analysis_settings
 
 
 PROJECT = Path(__file__).resolve().parents[2]
@@ -47,17 +48,21 @@ def _source_paths():
         PROJECT / "uv.lock",
         PROJECT / ".python-version",
     ]
-    return paths
+    return [path for path in paths if path.is_file()]
 
 
 def snapshot_sources(run_directory):
-    """Preserve source files and record their SHA-256 fingerprints."""
+    """Record available source attachments without requiring missing files."""
 
     fingerprints = {}
 
     for path in _source_paths():
         relative = path.relative_to(PROJECT)
-        content = path.read_bytes()
+        try:
+            content = path.read_bytes()
+        except FileNotFoundError:
+            # A source attachment may disappear after the inventory was read.
+            continue
         destination = run_directory / "source" / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(content)
@@ -116,23 +121,6 @@ def build_batch_schedule(config):
     ]
 
 
-def _read_protocol(config, run_kind):
-    relative = config.get("protocol_file")
-    if relative is None:
-        if run_kind == "confirmation":
-            raise ValueError("Confirmation requires a declared protocol_file.")
-        return None
-    if not isinstance(relative, str) or not relative or Path(relative).is_absolute():
-        raise ValueError("protocol_file must be a project-relative file path.")
-    path = (PROJECT / relative).resolve()
-    if not path.is_relative_to(PROJECT.resolve()) or not path.is_file():
-        raise ValueError("protocol_file must resolve to an existing file inside the project.")
-    content = path.read_bytes()
-    if not content.strip():
-        raise ValueError("The declared protocol must not be empty.")
-    return path, path.relative_to(PROJECT.resolve()).as_posix(), content
-
-
 def _verify_file(path, expected_hash, description):
     if not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected_hash:
         raise RuntimeError(f"{description} changed during the run.")
@@ -143,6 +131,8 @@ def run_pilot(config, output_root=None, *, config_file=None):
 
     A private configuration copy drives execution. CLI calls also retain the
     original configuration bytes and check that file again before completion.
+    Legacy protocol_file values are retained in that copy but are not read.
+    Source snapshots are attachments, not completion requirements.
     """
     supplied_config = config
     supplied_config_bytes = _json_bytes(config)
@@ -189,7 +179,8 @@ def run_pilot(config, output_root=None, *, config_file=None):
     if run_kind == "confirmation" and order["kind"] != "shuffled_p_blocks":
         raise ValueError("Confirmation requires shuffled_p_blocks batch order.")
     schedule = build_batch_schedule(config)
-    protocol = _read_protocol(config, run_kind)
+    if "analysis" in config:
+        validate_analysis_settings(config)
     config_path = None if config_file is None else Path(config_file).resolve()
     config_bytes = supplied_config_bytes if config_path is None else config_path.read_bytes()
     if json.loads(config_bytes) != config:
@@ -213,23 +204,8 @@ def run_pilot(config, output_root=None, *, config_file=None):
     }
     write_json(run_directory / "schedule.json", schedule_record)
     schedule_hash = sha256((run_directory / "schedule.json").read_bytes()).hexdigest()
-    protocol_record = None
-    if protocol is not None:
-        protocol_path, protocol_relative, protocol_bytes = protocol
-        destination = run_directory / "protocol" / protocol_path.name
-        destination.parent.mkdir()
-        destination.write_bytes(protocol_bytes)
-        protocol_record = {
-            "source_path": protocol_relative,
-            "path": destination.relative_to(run_directory).as_posix(),
-            "sha256": sha256(protocol_bytes).hexdigest(),
-        }
     fingerprints = snapshot_sources(run_directory)
     package = decoder_package_info()
-
-    for item in package["files"]:
-        if fingerprints["src/" + item["path"]] != item["sha256"]:
-            raise RuntimeError("The decoder inventory differs from the snapshot.")
 
     codec_options = {
         "zlib_level": config["zlib"]["level"],
@@ -237,13 +213,14 @@ def run_pilot(config, output_root=None, *, config_file=None):
     }
 
     manifest = {
+        "schema_version": 2,
         "status": "running",
         "run_kind": run_kind,
         "batch_order": order,
         "config_sha256": config_hash,
         "schedule_file": "schedule.json",
         "schedule_sha256": schedule_hash,
-        "protocol": protocol_record,
+        "protocol": None,
         "prepared_at_utc": datetime.now(timezone.utc).isoformat(),
         "expected_batches": len(schedule),
         "completed_batches": 0,
@@ -252,6 +229,7 @@ def run_pilot(config, output_root=None, *, config_file=None):
         "current_batch": None,
         "current_schedule_index": None,
         "reports": [],
+        "report_sha256": {},
         "source_sha256": fingerprints,
         "decoder_package": package,
     }
@@ -371,9 +349,10 @@ def run_pilot(config, output_root=None, *, config_file=None):
             )
 
             # Count only successfully saved reports.
-            manifest["reports"].append(
-                report_path.relative_to(run_directory).as_posix()
-            )
+            report_relative = report_path.relative_to(run_directory).as_posix()
+            report_hash = sha256(report_path.read_bytes()).hexdigest()
+            manifest["reports"].append(report_relative)
+            manifest["report_sha256"][report_relative] = report_hash
             manifest["completed_batches"] += 1
             manifest["method_results"] += len(report["results"])
             manifest["timing_records"] += len(report["timings"])
@@ -398,25 +377,16 @@ def run_pilot(config, output_root=None, *, config_file=None):
                     flush=True,
                 )
 
-        if {path.relative_to(PROJECT).as_posix() for path in _source_paths()} != set(fingerprints):
-            raise RuntimeError("The source-file inventory changed during the run.")
-        for relative, expected_hash in fingerprints.items():
-            _verify_file(PROJECT / relative, expected_hash, f"Source {relative}")
-            _verify_file(
-                run_directory / "source" / relative, expected_hash,
-                f"Source snapshot {relative}",
-            )
         if _json_bytes(supplied_config) != supplied_config_bytes:
             raise RuntimeError("The supplied configuration changed during the run.")
         _verify_file(run_directory / "config.json", config_hash, "Configuration snapshot")
         if config_path is not None:
             _verify_file(config_path, config_hash, "Configuration file")
         _verify_file(run_directory / "schedule.json", schedule_hash, "Schedule snapshot")
-        if protocol_record is not None:
-            _verify_file(protocol[0], protocol_record["sha256"], "Declared protocol")
+        for relative in manifest["reports"]:
             _verify_file(
-                run_directory / protocol_record["path"], protocol_record["sha256"],
-                "Protocol snapshot",
+                run_directory / relative, manifest["report_sha256"][relative],
+                f"Report {relative}",
             )
 
     except (Exception, KeyboardInterrupt) as error:

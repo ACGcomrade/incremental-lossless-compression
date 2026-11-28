@@ -1,0 +1,883 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  11pt,
+]{article}
+\usepackage{xcolor}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% Compile with XeLaTeX (two passes).
+\usepackage{adjustbox}
+\usepackage{ragged2e}
+\usepackage{fvextra}
+\usepackage{needspace}
+\usepackage{newunicodechar}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newcommand{\fitdisplay}[1]{\adjustbox{max width=\linewidth}{$\displaystyle #1$}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,breaksymbolleft={}}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\AtBeginEnvironment{longtable}{\small}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 2pt}%
+  \setlength{\belowdisplayshortskip}{4pt plus 2pt}%
+}
+\widowpenalty=10000
+\clubpenalty=10000
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={XeLaTeX}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Phase 1 --- Encoding, Decoding, and Cost
+Definition}\label{phase-1-encoding-decoding-and-cost-definition}
+
+Scope: fixed B and n, matching encoder/decoder, no
+transmission noise, and no outer recompression. Section 7 defines the
+byte layouts. The
+\href{../experiment/PHASE1_EXPERIMENT_SETTING.pdf}{experiment setting}
+lists the parameters and measurement steps.
+
+VCDIFF {[}1{]} is a standard format for encoding data relative to a
+reference. The algorithms below define this project\textquotesingle s
+fixed-position XOR representation, reference rules, and cost accounting.
+
+\Needspace{6\baselineskip}
+\subsection{1. Paired encoder and
+decoder}\label{paired-encoder-and-decoder}
+
+\textbf{Definition.} For an ordered input matrix
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+X=\begin{pmatrix}x_1\\\vdots\\x_B\end{pmatrix}
+\in\mathbb F_2^{B\times n},
+}
+\]
+
+E is a complete encoding algorithm and D is its matching decoding
+algorithm:
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\boxed{A=E(X),\qquad D(E(X))=X.}
+}
+\]
+
+A is the encoded file, a byte sequence. E receives only X; all choices
+and intermediate variables belong inside the algorithm. The definition
+does not require a reference. In Sections 4--6, E and D refer to the
+particular algorithm described in that section.
+
+\textbf{Lemma --- Injectivity.}
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+E(X)=E(Y)
+\quad\Longrightarrow\quad
+D(E(X))=D(E(Y))
+\quad\Longrightarrow\quad X=Y.
+}
+\]
+
+\Needspace{6\baselineskip}
+\subsection{2. Operation counts and
+memory}\label{operation-counts-and-memory}
+
+Inside \(T(\cdot)\) and \(M(\cdot)\), E(X) or D(A) denotes executing
+that algorithm on its input. T counts the execution\textquotesingle s
+operations; M measures its peak running-data memory. These quantities
+describe the execution, rather than the returned file or matrix alone.
+
+\textbf{Definition --- T counts elementary operations.}
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+T(E(X)):=\text{operations executed by the complete encoder on X},
+}
+\]
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+T(D(A)):=\text{operations executed by the complete decoder on A}.
+}
+\]
+
+Reference selection, when used, is included in \(T(E(X))\). One bit
+read/write or XOR, and one machine-word addition/comparison, each cost
+\(O(1)\). Let w be the machine-word width in bits; counters and indices
+fit in a word. Bounds retain B and n even though B is fixed
+experimentally.
+
+The experiment records elapsed times of complete encoder and decoder
+calls. These times do not directly measure the elementary-operation
+count \(T\).
+
+\textbf{Definition --- M counts peak running-data memory, in bits.}
+\(M(E(X))\) and \(M(D(A))\) include resident input, output, and
+temporary buffers. They exclude the fixed program/runtime itself. This
+memory is different from the decoder\textquotesingle s file size
+\(|P|_{\mathrm{bytes}}\).
+
+\Needspace{5\baselineskip}
+The memory calculations use the following concrete assumptions:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Store matrix entries as consecutive bits: a B-by-n binary matrix
+  occupies Bn bits in this model.
+\item
+  Keep the input in memory during the call. The encoder additionally
+  stores a complete difference matrix; the decoder stores the recovered
+  differences and constructs a separate output matrix.
+\item
+  Count temporary buffers needed by the byte representation separately.
+  Their sizes depend on its implementation.
+\end{enumerate}
+
+\textbf{Why an \(O(w)\) term appears.} A machine word holds w bits. For
+example, keeping a row index i and a column index j uses
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\underbrace{w+w}_{i\text{ and }j}=2w=O(w)\text{ bits}.
+}
+\]
+
+The loops update and reuse these variables; Bn iterations do not store
+Bn copies of them. A fixed number of indices, lengths, and similar
+scalar variables therefore uses \(O(w)\) bits, or \(O(1)\) machine
+words. The majority method\textquotesingle s n column counters are an
+array and are counted separately as nw bits.
+
+These are bit-packed model bounds. The NumPy implementation stores each
+logical bit in one \texttt{uint8} element, so a B-by-n matrix occupies
+Bn bytes of array data. The experiment records input payload bytes and
+peak newly traced allocations separately. Their sum is a partial
+implementation-memory measurement: it excludes preexisting object
+overhead and untracked native allocations, and does not measure the
+theoretical \(M\) exactly. The measurement procedure is described in
+\href{../experiment/PHASE1_EXPERIMENT_SETTING.pdf}{experiment
+setting, Section 3}.
+
+\Needspace{6\baselineskip}
+\subsection{3. File and delivery sizes}\label{file-and-delivery-sizes}
+
+Let \(P\) be the decoder package delivered to the receiver.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2600}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.7400}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Item
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Setting
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Package files & Complete copies of
+\texttt{reference\_\allowbreak{}delta/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.py}
+and \texttt{reference\_\allowbreak{}delta/\allowbreak{}codecs.py} \\
+Shared runtime & Python, NumPy, and the standard library \\
+Method choice & Shared before decoding \\
+Package measurement & File byte lengths and SHA-256 hashes recorded for
+each run \\
+\end{longtable}
+}
+
+For one archive \(A\) and one copy of \(P\):
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\boxed{\text{total delivery bytes}
+=|P|_{\mathrm{bytes}}+|A|_{\mathrm{bytes}}+\varepsilon.}
+}
+\]
+
+\(|P|_{\mathrm{bytes}}\) sums the delivered decoder file lengths. With
+no outer wrapper, \(\varepsilon=0\). Otherwise, with no outer
+recompression,
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\varepsilon=|\text{delivered bundle}|_{\mathrm{bytes}}
+-|A|_{\mathrm{bytes}}-|P|_{\mathrm{bytes}}.
+}
+\]
+
+Only outer headers, file-directory entries, manifests, and alignment
+padding belong to \(\varepsilon\). Headers inside A are already in
+\(|A|_{\mathrm{bytes}}\). Same inner encoding does not guarantee equal
+outer padding; ordinary folders add no file-content bytes under this
+logical-byte measurement.
+
+For \(m\) archives \(A_0,\ldots,A_{m-1}\) sharing one delivered copy of
+\(P\), with no outer wrapper (\(\varepsilon=0\)), define their combined
+delivery cost as
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+C_{\mathrm{shared}}
+=\underbrace{\lvert P\rvert_{\mathrm{bytes}}}_{\text{one copy of }P}
++\sum_{t=0}^{m-1}\lvert A_t\rvert_{\mathrm{bytes}}.
+}
+\]
+
+The package contribution per archive is
+\(\lvert P\rvert_{\mathrm{bytes}}/m\); this is an allocation of the one
+fixed package cost, not the full average delivery cost. Summing \(m\)
+single-archive delivery costs instead charges \(m\) copies of \(P\).
+
+\Needspace{6\baselineskip}
+\subsection{4. Algorithm 1 --- First-record
+reference}\label{algorithm-1-first-record-reference}
+
+\textbf{Encode.} All steps occur inside E(X).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Copy the first record: \(r=x_1\).
+\item
+  Form the ordered differences:
+\par\nopagebreak[4]
+  \[
+\fitdisplay{
+  \delta=\begin{pmatrix}
+  x_1\oplus r\\\vdots\\x_B\oplus r
+  \end{pmatrix}\in\mathbb F_2^{B\times n}.
+}
+\]
+\item
+  Write r and the encoded differences into the complete file A; return
+  A.
+\end{enumerate}
+
+\textbf{Decode.} D(A) reads the stored reference and differences, then
+returns
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+D(A)=\begin{pmatrix}
+r\oplus\delta_1\\\vdots\\r\oplus\delta_B
+\end{pmatrix}
+=\begin{pmatrix}x_1\\\vdots\\x_B\end{pmatrix}=X.
+}
+\]
+
+The chosen byte representation must recover the stored r and differences
+exactly.
+
+\textbf{Encoding operation count.} Follow the encoder\textquotesingle s
+steps:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Read the first row from left to right and copy its n bits into r.
+\item
+  For each row i, visit positions \(j=1,\ldots,n\). Read \(x_{ij}\) and
+  \(r_j\), compute their XOR, and store \(\delta_{ij}\). The row
+  calculation is
+\par\nopagebreak[4]
+  \[
+\fitdisplay{
+  \delta_i=(x_{i1}\oplus r_1,\ldots,x_{in}\oplus r_n).
+}
+\]
+
+  One row needs n XORs. Repeating over all B rows gives
+\par\nopagebreak[4]
+  \[
+\fitdisplay{
+  \underbrace{n+\cdots+n}_{B\text{ rows}}=Bn\text{ XORs}.
+}
+\]
+\item
+  Encode r and the differences into file bytes. This last
+  step\textquotesingle s operation count depends on the chosen byte
+  representation and its implementation.
+\end{enumerate}
+
+Each visited position also takes a constant number of reads, writes, and
+loop operations. Adding these three stages gives
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\begin{aligned}
+T(E(X))
+&=\underbrace{O(n)}_{\text{choose/copy first record}}
++\underbrace{B\,n\,O(1)}_{\text{construct differences}}
++\text{byte-encoding operations}\\
+&=O(Bn)+\text{byte-encoding operations}.
+\end{aligned}
+}
+\]
+
+\textbf{Decoding operation count.} First read r and the differences from
+A. Next visit each difference row, computing and writing
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+x_i=(r_1\oplus\delta_{i1},\ldots,r_n\oplus\delta_{in}).
+}
+\]
+
+There are n output positions per row and B rows. Reading the encoded
+representation and reconstructing these Bn positions gives
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\begin{aligned}
+T(D(A))
+&=\text{byte-decoding operations}
++\underbrace{B\,n\,O(1)}_{\text{reconstruct output}}\\
+&=\text{byte-decoding operations}+O(Bn).
+\end{aligned}
+}
+\]
+
+\textbf{Memory.} The encoder retains input X (Bn bits), r (n bits),
+differences (Bn bits), and output A (\(8|A|_{\mathrm{bytes}}\) bits):
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+M(E(X))\le 2Bn+n+8|A|_{\mathrm{bytes}}
++\text{extra byte-encoding workspace}+O(w).
+}
+\]
+
+The decoder retains input A, recovered r and differences, and a separate
+Bn-bit output:
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+M(D(A))\le 8|A|_{\mathrm{bytes}}+n+2Bn
++\text{extra byte-decoding workspace}+O(w).
+}
+\]
+
+Thus the explicitly listed buffers use \(O(Bn+8|A|_{\mathrm{bytes}}+w)\)
+bits in each direction; representation-specific workspace remains a
+separate term.
+
+\Needspace{6\baselineskip}
+\subsection{5. Algorithm 2 --- Best observed reference by file
+length}\label{algorithm-2-best-observed-reference-by-file-length}
+
+The criterion is the length of the complete candidate file, including
+its reference and format fields. All candidate trials are internal steps
+of one call E(X).
+
+\textbf{Encode --- one candidate.} Fix \(i\in\{1,\ldots,B\}\) and copy
+\(r=x_i\). The difference matrix for this trial is
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\delta=
+\underbrace{\begin{pmatrix}
+x_{11}\oplus x_{i1}&x_{12}\oplus x_{i2}&\cdots&x_{1n}\oplus x_{in}\\
+x_{21}\oplus x_{i1}&x_{22}\oplus x_{i2}&\cdots&x_{2n}\oplus x_{in}\\
+\vdots&\vdots&\ddots&\vdots\\
+x_{B1}\oplus x_{i1}&x_{B2}\oplus x_{i2}&\cdots&x_{Bn}\oplus x_{in}
+\end{pmatrix}}_{B\text{ input rows}\ \times\ n\text{ bit positions}}.
+}
+\]
+
+The candidate i stays fixed while every input row is processed. Each of
+the B rows requires n XORs:
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\text{XORs for candidate }i
+=\underbrace{n+\cdots+n}_{B\text{ rows}}=Bn.
+}
+\]
+
+Write this reference and these differences into a trial file \(A_i\).
+
+\textbf{Encode --- all candidates.} Repeat for \(i=1,\ldots,B\). Keep
+the shortest file seen so far; retain the earlier candidate on equal
+length. Release each losing file and reuse the difference buffer. Return
+the retained file A.
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+|A|_{\mathrm{bytes}}=\min_{1\le i\le B}|A_i|_{\mathrm{bytes}}.
+}
+\]
+
+The winning file is already encoded; there is no additional final
+encoding.
+
+\textbf{Decode.} D(A) reads the winning reference and its differences
+once, then returns
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+D(A)=\begin{pmatrix}
+r\oplus\delta_1\\\vdots\\r\oplus\delta_B
+\end{pmatrix}=X.
+}
+\]
+
+Reference search belongs entirely to E.
+
+\textbf{Encoding operation count.} For each candidate i, perform the
+same sequence:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Copy the n bits of \(x_i\) into r.
+\item
+  Construct the complete difference matrix displayed above, using Bn
+  XORs.
+\item
+  Write the trial file \(A_i\), then compare its length with the best
+  file retained so far.
+\end{enumerate}
+
+Repeating the copies for B candidates visits Bn reference bits.
+Repeating the difference construction gives
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\text{total XORs}
+=\underbrace{Bn+\cdots+Bn}_{B\text{ candidates}}=B^2n.
+}
+\]
+
+Each trial has its own byte-encoding cost. The first file initializes
+the retained minimum; each of the remaining B-1 files needs one length
+comparison. Summing these groups gives
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\begin{aligned}
+T(E(X))
+&=\underbrace{B\,O(n)}_{\text{candidate references}}
++\underbrace{B\,O(Bn)}_{\text{trial differences}}
++\sum_{i=1}^{B}\underbrace{\text{operations to write }A_i}_{\text{trial byte encoding}}
++\underbrace{O(B)}_{\text{select shortest file}}\\
+&=O(B^2n)+\sum_{i=1}^{B}\text{operations to write }A_i.
+\end{aligned}
+}
+\]
+
+These bounds describe sequential full trials; the byte-encoding costs
+need not be equal across candidates.
+
+\textbf{Decoding operation count.} Read only the retained file A,
+recovering its reference and differences. For each row, visit its n
+positions, compute \(r_j\oplus\delta_{ij}\), and write the recovered
+bit. There are Bn output positions; the rejected candidate files
+contribute no decoder work. Therefore
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\begin{aligned}
+T(D(A))
+&=\text{byte-decoding operations}
++\underbrace{Bn\,O(1)}_{\text{reconstruct one matrix}}\\
+&=\text{byte-decoding operations}+O(Bn).
+\end{aligned}
+}
+\]
+
+\textbf{Memory.} Keep one input matrix, one reusable difference matrix,
+one reference, and at most two trial files: the current file and the
+best file. Temporary storage is not multiplied by B.
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\begin{aligned}
+M(E(X))\le{}&2Bn+n
++\underbrace{16\max_{1\le i\le B}|A_i|_{\mathrm{bytes}}}_{2\text{ files}\ \times\ 8\text{ bits per byte}}\\
+&+\text{largest extra trial workspace}+O(w).
+\end{aligned}
+}
+\]
+
+The listed encoder buffers use \(O(Bn+8\max_i|A_i|_{\mathrm{bytes}}+w)\)
+bits. The bound uses the largest trial file, which may exceed the
+retained file A.
+
+During decoding, retain only A, its recovered reference and differences,
+and the separate reconstructed output:
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+M(D(A))\le 8|A|_{\mathrm{bytes}}+n+2Bn
++\text{extra byte-decoding workspace}+O(w).
+}
+\]
+
+The listed decoder buffers use \(O(Bn+8|A|_{\mathrm{bytes}}+w)\) bits;
+rejected trial files are not decoder inputs.
+
+\Needspace{6\baselineskip}
+\subsection{6. Algorithm 3 --- Majority
+reference}\label{algorithm-3-majority-reference}
+
+\textbf{Encode.} All steps occur inside E(X).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Count the ones in each column:
+\par\nopagebreak[4]
+  \[
+\fitdisplay{
+  a_j=\sum_{i=1}^{B}x_{ij},\qquad j=1,\ldots,n.
+}
+\]
+\item
+  Construct the reference, choosing zero on ties:
+\par\nopagebreak[4]
+  \[
+\fitdisplay{
+  r_j=\begin{cases}
+  1,&a_j>B/2,\\
+  0,&a_j\le B/2.
+  \end{cases}
+}
+\]
+\item
+  Release the column-count array. Construct \(\delta_i=x_i\oplus r\) for
+  all B rows.
+\item
+  Write r and the encoded differences into A; return A.
+\end{enumerate}
+
+\textbf{Decode.} D(A) reads the stored majority reference and
+differences, then returns
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+D(A)=\begin{pmatrix}
+r\oplus\delta_1\\\vdots\\r\oplus\delta_B
+\end{pmatrix}=X.
+}
+\]
+
+The decoder uses the stored reference; it does not recompute the column
+counts.
+
+\textbf{Encoding operation count.} Follow the encoder\textquotesingle s
+four steps:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Fix a column j. Initialize its counter to zero, read the B entries,
+  and add each bit to the counter using ordinary integer arithmetic:
+\par\nopagebreak[4]
+  \[
+\fitdisplay{
+  a_j=\underbrace{x_{1j}+x_{2j}+\cdots+x_{Bj}}_{B\text{ input bits}},
+  \qquad j=1,\ldots,n.
+}
+\]
+
+  Repeating for n columns visits \(B+\cdots+B=Bn\) input positions and
+  performs a constant amount of work per position.
+\item
+  Compare each \(a_j\) with \(B/2\) and write \(r_j\). There are n
+  comparisons and n reference bits.
+\item
+  After releasing the counters, visit every row i and position j again.
+  Compute and store \(\delta_{ij}=x_{ij}\oplus r_j\): n XORs per row, Bn
+  in total.
+\item
+  Write the reference and differences as file bytes.
+\end{enumerate}
+
+These steps correspond, in order, to the four terms below:
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\begin{aligned}
+T(E(X))
+&=\underbrace{Bn\,O(1)}_{\text{count input bits}}
++\underbrace{n\,O(1)}_{\text{choose reference bits}}
++\underbrace{Bn\,O(1)}_{\text{construct differences}}
++\text{byte-encoding operations}\\
+&=O(Bn)+\text{byte-encoding operations}.
+\end{aligned}
+}
+\]
+
+\textbf{Decoding operation count.} First read the stored r and
+differences. For each row i, compute \(r_j\oplus\delta_{ij}\) at each of
+its n positions and store the recovered bit. Repeating for B rows
+requires Bn XORs. Column counting and majority decisions were completed
+by the encoder, so the decoder\textquotesingle s work is
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\begin{aligned}
+T(D(A))
+&=\text{byte-decoding operations}
++\underbrace{Bn\,O(1)}_{\text{reconstruct output}}\\
+&=\text{byte-decoding operations}+O(Bn).
+\end{aligned}
+}
+\]
+
+\textbf{Memory.} Each column count represents an integer from 0 to B and
+occupies one w-bit machine word. The count array uses nw bits. It is
+released before constructing the full difference matrix.
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\begin{array}{ll}
+\text{Count/reference stage:}&Bn+nw+n\text{ bits},\\
+\text{File-encoding stage:}&2Bn+n+8|A|_{\mathrm{bytes}}
++\text{extra byte-encoding workspace}.
+\end{array}
+}
+\]
+
+\(M(E(X))\) is bounded by the larger of these two stage bounds, plus
+\(O(w)\) bookkeeping bits. The listed buffers therefore use
+\(O(Bn+nw+8|A|_{\mathrm{bytes}}+w)\) bits; the stage bounds show which
+buffers coexist.
+
+During decoding, retain A, its reference and differences, and a separate
+reconstructed output. No column-count buffer is needed:
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+M(D(A))\le 8|A|_{\mathrm{bytes}}+n+2Bn
++\text{extra byte-decoding workspace}+O(w).
+}
+\]
+
+The listed decoder buffers use \(O(Bn+8|A|_{\mathrm{bytes}}+w)\) bits;
+no column-count array is required.
+
+\Needspace{6\baselineskip}
+\subsection{7. Byte layouts and validation}\label{byte-representation-costs}
+
+The byte-encoding and byte-decoding terms include the selected
+representation and its temporary workspace.
+
+\Needspace{6\baselineskip}
+\subsubsection{7.1 Header and packing}\label{header-and-packing}
+
+Each archive starts with an eight-byte header \(H\), with
+\(1\le B,n\le2^{32}-1\).
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1600}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1800}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4600}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Field
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Start byte
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Length
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Encoding
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(B\) & 0 & 4 bytes & Unsigned integer, big-endian \\
+\(n\) & 4 & 4 bytes & Unsigned integer, big-endian \\
+\end{longtable}
+}
+
+Pack \(X\) and \(\delta\) in row order; pack \(r\) separately. Place the
+first bit in the most significant position of each byte and append zero
+bits only at the end of each packed sequence.
+
+\Needspace{14\baselineskip}
+\subsubsection{7.2 Archive layouts}\label{archive-layouts}
+
+The symbol \(\Vert\) joins byte sequences.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1800}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3800}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4400}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Format
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Archive \(A\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Complete length in bytes
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Raw & \(H\Vert\operatorname{pack}(X)\) & \(8+\lceil Bn/8\rceil\) \\
+Direct zlib & \(H\Vert\operatorname{zlib}(\operatorname{pack}(X))\) &
+\(8+\lvert\operatorname{zlib}(\operatorname{pack}(X))\rvert_{\mathrm{bytes}}\) \\
+Uncompressed differences &
+\(H\Vert\operatorname{pack}(r)\Vert\operatorname{pack}(\delta)\) &
+\(8+\lceil n/8\rceil+\lceil Bn/8\rceil\) \\
+Zlib-compressed differences &
+\(\begin{aligned}[t]&H\Vert\operatorname{pack}(r)\\ &\quad\Vert\operatorname{zlib}(\operatorname{pack}(\delta))\end{aligned}\)
+&
+\(\begin{aligned}[t]&8+\lceil n/8\rceil\\ &\quad+\lvert\operatorname{zlib}(\operatorname{pack}(\delta))\rvert_{\mathrm{bytes}}\end{aligned}\) \\
+\end{longtable}
+}
+
+For reference formats, the reference starts at byte \(8\), and the
+difference content starts at byte \(8+\lceil n/8\rceil\). The method
+definitions in
+\href{../experiment/PHASE1_EXPERIMENT_SETTING.pdf}{experiment
+setting, Section 2} select these layouts.
+
+At fixed B and n, all uncompressed-reference archives have the same
+length. The earliest-tie rule therefore makes
+\texttt{best\_\allowbreak{}observed} return the same archive as
+\texttt{first}.
+
+\Needspace{6\baselineskip}
+\subsubsection{7.3 Compression}\label{compression}
+
+Use the zlib wrapper {[}2{]} with DEFLATE data {[}3{]}, following the
+compression parameters in
+\href{../experiment/PHASE1_EXPERIMENT_SETTING.pdf}{experiment
+setting, Section 1}. Start one new stream for each candidate archive and
+count its header and trailer in the complete length.
+
+Keep the selected format when compression increases its size. Encoding
+includes every candidate trial; compression and decompression workspace
+contributes to memory use.
+
+\Needspace{6\baselineskip}
+\subsubsection{7.4 Decoding and
+validation}\label{decoding-and-validation}
+
+Check the following conditions before reconstructing the input.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2800}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.7200}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Part
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Required condition
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Header & Eight bytes containing positive \(B,n\) \\
+Reference, when present & Exactly \(\lceil n/8\rceil\) bytes with zero
+trailing padding bits \\
+Raw matrix or differences & Exactly \(\lceil Bn/8\rceil\) bytes with
+zero trailing padding bits \\
+Compressed content & One complete valid zlib stream consuming all
+remaining archive bytes \\
+Decompressed content & Exactly \(\lceil Bn/8\rceil\) bytes with zero
+trailing padding bits \\
+\end{longtable}
+}
+
+Unpack the meaningful bits and restore the original row order. Reference
+formats use the reconstruction steps in Sections 4--6.
+
+Use \texttt{encode(\allowbreak{}X,\allowbreak{}\ method)} and
+\texttt{decode(\allowbreak{}A,\allowbreak{}\ method)} with the shared
+method name to select the format. For reference inspection, pass the
+corresponding method to
+\texttt{extract\_\allowbreak{}reference(\allowbreak{}A,\allowbreak{}\ method="first")}.
+
+\Needspace{6\baselineskip}
+\subsection{References}\label{references}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Korn et al. (2002).
+  \href{https://www.rfc-editor.org/rfc/rfc3284.html}{RFC 3284: VCDIFF},
+  Sections 1 and 3.
+\item
+  Deutsch and Gailly (1996).
+  \href{https://www.rfc-editor.org/rfc/rfc1950.html}{RFC 1950: ZLIB
+  Compressed Data Format}, Section 2.
+\item
+  Deutsch (1996). \href{https://www.rfc-editor.org/rfc/rfc1951.html}{RFC
+  1951: DEFLATE Compressed Data Format}, Section 3.
+\end{enumerate}
+
+\end{document}

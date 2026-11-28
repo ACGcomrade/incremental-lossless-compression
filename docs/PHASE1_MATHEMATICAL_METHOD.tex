@@ -1,0 +1,417 @@
+% Authoritative TeX source for the Phase 1 mathematical method.
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  11pt,
+]{article}
+\usepackage{xcolor}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% Compile with XeLaTeX (two passes).
+\usepackage{adjustbox}
+\usepackage{ragged2e}
+\usepackage{fvextra}
+\usepackage{needspace}
+\usepackage{newunicodechar}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newcommand{\fitdisplay}[1]{\adjustbox{max width=\linewidth}{$\displaystyle #1$}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,breaksymbolleft={}}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\AtBeginEnvironment{longtable}{\small}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 2pt}%
+  \setlength{\belowdisplayshortskip}{4pt plus 2pt}%
+}
+\widowpenalty=10000
+\clubpenalty=10000
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Phase 1 --- Mathematical
+Method}\label{phase-1-mathematical-method}
+
+\Needspace{6\baselineskip}
+\subsection{1. Input and controlled
+variables}\label{input-and-controlled-variables}
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+X=\underbrace{\begin{pmatrix}
+x_{11}&x_{12}&\cdots&x_{1n}\\
+x_{21}&x_{22}&\cdots&x_{2n}\\
+\vdots&\vdots&\ddots&\vdots\\
+x_{B1}&x_{B2}&\cdots&x_{Bn}
+\end{pmatrix}}_{B\text{ rows}\ \times\ n\text{ columns}}
+\in\mathbb F_2^{B\times n},
+\qquad x_i=(x_{i1},\ldots,x_{in}).
+}
+\]
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\underbrace{i=1,\ldots,B}_{\text{row / record index}},
+\qquad
+\underbrace{j=1,\ldots,n}_{\text{column / bit-position index}}.
+}
+\]
+
+Thus \(x_i\) is row i (n bits), while \(x_{ij}\) is one bit in row i,
+column j. References and differences are also n-bit row vectors.
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+B,n\in\mathbb Z^{+},\qquad B\text{ fixed},\qquad
+s=x_1\Vert\cdots\Vert x_B,\quad |s|=Bn.
+}
+\]
+
+Here \(\Vert\) denotes concatenation. Within each comparison: \textbf{X
+fixed, r varies} --- identical segmentation, bit order, and record
+order. Tails and padding are deferred to the format.
+
+\Needspace{6\baselineskip}
+\subsection{2. Reference, difference, and
+reconstruction}\label{reference-difference-and-reconstruction}
+
+Encoding data relative to a reference is an established compression
+approach; RFC 3284 describes it through the VCDIFF format {[}1{]}. This
+project defines fixed-position XOR differences and its own archive
+layout. The equations below specify that model.
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+r\in\mathbb F_2^n,\qquad \delta_i=x_i\oplus r,
+\qquad
+\boxed{r\oplus\delta_i=r\oplus(x_i\oplus r)=x_i.}
+}
+\]
+
+The reference need not be an observed record. Recovery requires r and
+every ordered difference.
+
+\Needspace{6\baselineskip}
+\subsection{3. Mathematical objective}\label{mathematical-objective}
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\boxed{J_X(r)=\sum_{i=1}^{B}\operatorname{wt}(x_i\oplus r)
+=\sum_{i=1}^{B}d_H(x_i,r).}
+}
+\]
+
+Each summand counts mismatches across one row\textquotesingle s n
+positions; J sums over all B rows. Counts use ordinary integers.
+J is not encoded file length.
+
+\Needspace{6\baselineskip}
+\subsection{4. Majority rule and its
+optimality}\label{majority-rule-and-its-optimality}
+
+Fix column j and sum down its B rows. The column contains \(a_j\) ones
+and \(B-a_j\) zeros; reference bit \(r_j\) is compared with these B
+entries:
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+a_j=\sum_{i=1}^{B}x_{ij},\qquad
+\ell_j(b)=\sum_{i=1}^{B}\mathbf1\{x_{ij}\ne b\}
+=\begin{cases}
+a_j,&b=0,\\
+B-a_j,&b=1.
+\end{cases}
+}
+\]
+
+\nopagebreak[4]
+Counts use ordinary integers, not arithmetic modulo two; \(\mathbf1\) is
+the mismatch indicator.
+
+\[
+\fitdisplay{
+J_X(r)=\sum_{i=1}^{B}\sum_{j=1}^{n}\mathbf1\{x_{ij}\ne r_j\}
+=\sum_{j=1}^{n}\ell_j(r_j).
+}
+\]
+
+Each bit minimizes its column independently. Choose zero when the zero
+and one counts are equal:
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+r_j^*:=r_j^{\mathrm{maj}}=
+\begin{cases}
+1,&a_j>B/2,\\
+0,&a_j\le B/2.
+\end{cases}
+\qquad\Longrightarrow\qquad
+\boxed{J_X(r^*)=\min_{r\in\mathbb F_2^n}J_X(r)
+=\sum_{j=1}^{n}\min(a_j,B-a_j).}
+}
+\]
+
+The minimization allows all binary references; r* need not be a row of
+the input.
+
+\Needspace{6\baselineskip}
+\subsection{5. Exact difference from the majority
+cost}\label{exact-difference-from-the-majority-cost}
+
+Define the additional column cost
+\(\Delta_j:=\ell_j(r_j)-\ell_j(r_j^*)\).
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+r_j=r_j^*\ \Longrightarrow\ \Delta_j=0.
+}
+\]
+
+For \(r_j\ne r_j^*\),
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\Delta_j=\begin{cases}
+(B-a_j)-a_j=B-2a_j,&a_j<B/2,\\
+a_j-(B-a_j)=2a_j-B,&a_j>B/2,\\
+B/2-B/2=0,&a_j=B/2
+\end{cases}
+=|B-2a_j|.
+}
+\]
+
+Therefore, for every X and r,
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\boxed{
+J_X(r)-J_X(r^*)
+=\sum_{j=1}^{n}\Delta_j
+=\sum_{j:r_j\ne r_j^*}|B-2a_j|.
+}
+}
+\]
+
+\(|B-2a_j|=|(B-a_j)-a_j|\): the zero/one count imbalance. It measures
+\textbf{extra} mismatches; the original majority cost is
+\(\min(a_j,B-a_j)\).
+
+\Needspace{6\baselineskip}
+\subsection{6. Equality and uniqueness}\label{equality-and-uniqueness}
+
+Let \(T:=\{j:2a_j=B\}\) be the tied columns. Nonnegative terms give
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\begin{aligned}
+J_X(r)=J_X(r^*)
+&\iff\sum_{j:r_j\ne r_j^*}|B-2a_j|=0\\
+&\iff r_j=r_j^*\quad\text{for every }j\notin T.
+\end{aligned}
+}
+\]
+
+The notation \(\#S=|S|\) counts the elements of a set S.
+
+For a minimizing reference, each non-tied column has only one allowed
+bit, which is its majority bit. Each tied column allows either 0 or 1,
+both with column cost B/2. Choices in different columns impose no
+constraints on one another. Multiplying the numbers of choices gives
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\boxed{
+\#\left(\operatorname*{arg\,min}_{r\in\mathbb F_2^n}J_X(r)\right)
+=\underbrace{1^{n-|T|}}_{\text{non-tied columns}}
+\underbrace{2^{|T|}}_{\text{tied columns}}
+=2^{|T|}.}
+}
+\]
+
+This is a count derived from the equality condition above. If B is odd,
+a column cannot contain equal numbers of zeros and ones:
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+B\text{ odd}\ \Longrightarrow\ T=\varnothing
+\ \Longrightarrow\ |T|=0
+\ \Longrightarrow\ 2^{|T|}=2^0=1.
+}
+\]
+
+For odd B, r* is the unique reference minimizing J. This is uniqueness for
+Hamming cost, not for archive length.
+
+For an example with both tied and non-tied columns,
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+X=\begin{pmatrix}
+0&0&0\\
+0&0&1\\
+0&1&0\\
+1&1&1
+\end{pmatrix},\qquad
+(a_1,a_2,a_3)=(1,2,2),\qquad T=\{2,3\}.
+}
+\]
+
+The first reference bit must be 0; each of the other two bits is free.
+Writing references as three-bit strings,
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\operatorname*{arg\,min}_{r\in\mathbb F_2^3}J_X(r)
+=\{000,001,010,011\},\qquad
+\min_{r\in\mathbb F_2^3}J_X(r)=5.
+}
+\]
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\#\left(\operatorname*{arg\,min}_{r\in\mathbb F_2^3}J_X(r)\right)
+=1\times2\times2=4=2^{|T|}.
+}
+\]
+
+\Needspace{6\baselineskip}
+\subsection{7. Observed references and compression
+claims}\label{observed-references-and-compression-claims}
+
+Let \(R_{\mathrm{obs}}:=\{x_1,\ldots,x_B\}\). Then
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\boxed{J_X(r^*)\le\min_{r\in R_{\mathrm{obs}}}J_X(r)\le J_X(x_1).}
+}
+\]
+
+For an observed row \(x_i\), equality in §6 fails exactly when a
+non-tied bit differs. Such a mismatch contributes a positive term to the
+gap:
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\begin{aligned}
+J_X(x_i)-J_X(r^*)&=\sum_{j:x_{ij}\ne r_j^*}|B-2a_j|\ge0,\\
+J_X(x_i)>J_X(r^*)&\iff\exists j\notin T:\ x_{ij}\ne r_j^*.
+\end{aligned}
+}
+\]
+
+The minimum observed cost is strictly larger when every observed row has
+this positive gap:
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+J_X(r^*)<\min_{r\in R_{\mathrm{obs}}}J_X(r)
+\iff
+\forall i\ \exists j\notin T:\ x_{ij}\ne r_j^*.
+}
+\]
+
+In particular, for odd B,
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\boxed{
+J_X(r^*)<\min_{r\in R_{\mathrm{obs}}}J_X(r)
+\iff r^*\notin R_{\mathrm{obs}}.
+}
+}
+\]
+
+An example (not an experiment-size choice):
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+X=\begin{pmatrix}1&0&0\\0&1&0\\0&0&1\end{pmatrix}
+\ \Longrightarrow\ r^*=(0,0,0),\quad
+J_X(r^*)=3,\quad J_X(x_1)=J_X(x_2)=J_X(x_3)=4.
+}
+\]
+
+These are Hamming-cost guarantees, not evidence of a recovered hidden
+center or a shorter file. Under one common coding method, let \(L(X;r)\)
+be the complete serialized length, including reference, differences,
+framing, and decoding metadata:
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+\boxed{J_X(r_1)<J_X(r_2)\ \not\Rightarrow\ L(X;r_1)<L(X;r_2).}
+}
+\]
+
+Best observed reference by J and best observed reference by L are
+different selection criteria. The Phase 1 codec comparison uses the
+latter; the minimum over J above remains a mathematical benchmark.
+\(L(X;r)\) describes an internal candidate cost, not an additional input
+to the complete encoder E(X).
+
+The \href{PHASE1_CODEC_DEFINITION.pdf}{codec definition} specifies the
+archive layouts, decoder delivery costs, operation counts, and
+running-memory bounds. The \href{PHASE1_DATA_DEFINITION.pdf}{data
+definition} specifies the generation model. The
+\href{../experiment/PHASE1_EXPERIMENT_SETTING.pdf}{experiment setting}
+lists the parameters and methods.
+
+\Needspace{6\baselineskip}
+\subsection{References}\label{references}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Korn et al. (2002).
+  \href{https://www.rfc-editor.org/rfc/rfc3284.html}{RFC 3284: The
+  VCDIFF Generic Differencing and Compression Data Format}, Sections 1
+  and 3.
+\end{enumerate}
+
+\end{document}

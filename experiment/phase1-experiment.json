@@ -87,7 +87,6 @@
     "kind": "shuffled_p_blocks",
     "seed": 20261110
   },
-  "protocol_file": "experiment/PHASE1_CONFIRMATION_PROTOCOL.md",
   "analysis": {
     "primary_p_numerator": 10,
     "primary_p_denominator": 100,

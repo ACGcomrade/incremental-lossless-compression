@@ -35,12 +35,15 @@ def test_small_pilot_preserves_inputs_and_reports(tmp_path, small_config):
     )
 
     assert manifest["status"] == "complete"
+    assert manifest["schema_version"] == 2
     assert manifest["completed_batches"] == 2
     assert manifest["method_results"] == 10
     assert manifest["timing_records"] == 10
     assert len(manifest["reports"]) == 2
+    assert set(manifest["report_sha256"]) == set(manifest["reports"])
 
     for relative in manifest["reports"]:
+        assert manifest["report_sha256"][relative] == sha256((directory / relative).read_bytes()).hexdigest()
         report = json.loads(
             (directory / relative).read_text(encoding="utf-8")
         )
@@ -83,6 +86,8 @@ def test_failed_pilot_retains_input_and_status(
     )
 
     assert manifest["status"] == "failed"
+    assert manifest["schema_version"] == 2
+    assert manifest["report_sha256"] == {}
     assert manifest["completed_batches"] == 0
     assert manifest["current_batch"] == "stage0_k0_batch0"
     assert "Deliberate measurement failure" in manifest["error"]

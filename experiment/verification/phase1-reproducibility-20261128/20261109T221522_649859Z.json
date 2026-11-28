@@ -1,0 +1,1751 @@
+{
+  "verification_schema_version": 1,
+  "status": "passed",
+  "run_id": "20261109T221522_649859Z",
+  "run_directory": "/Volumes/ACGcomrade_entelechy/kaiForever/incremental-lossless-compression/experiment/results/pilot/20261109T221522_649859Z",
+  "started_at_utc": "2026-11-28T16:59:52.133949+00:00",
+  "scope": {
+    "data_regeneration": "Saved configuration and per-batch seed identifiers.",
+    "codec_replay": "Saved methods and zlib parameters; size, Hamming cost, and full recovery.",
+    "historical_encoded_bytes": "Verified only where archive_sha256 was recorded; missing hashes are not_recorded.",
+    "performance": "No timing or memory measurements; saved measurement consistency is checked by load_run only.",
+    "environment": "Recorded/current versions are compared for context; successful content checks determine replay status.",
+    "attachments": "Protocol documents and archived source attachments are not read or required."
+  },
+  "current_environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.4",
+    "zlib": "1.2.12",
+    "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+    "timer_resolution_seconds": 4.166666666666666e-08,
+    "generator_numpy": "2.5.4",
+    "bit_generator": "PCG64"
+  },
+  "checks": {
+    "batches_regenerated": 110,
+    "input_bytes_matches": 110,
+    "input_sha256_matches": 110,
+    "archive_size_matches": 880,
+    "hamming_cost_matches": 660,
+    "hamming_cost_not_applicable": 220,
+    "roundtrip_matches": 880,
+    "archive_sha256_matches": 0,
+    "methods_completed": 880
+  },
+  "not_recorded": [
+    {
+      "kind": "config_sha256",
+      "files": [
+        "config.json"
+      ]
+    },
+    {
+      "kind": "schedule",
+      "files": []
+    },
+    {
+      "kind": "report_sha256",
+      "files": [
+        "batches/stage1_k0_batch0_20261109T221522_795012Z.json",
+        "batches/stage1_k0_batch1_20261109T221522_863230Z.json",
+        "batches/stage1_k0_batch2_20261109T221522_937087Z.json",
+        "batches/stage1_k0_batch3_20261109T221523_012362Z.json",
+        "batches/stage1_k0_batch4_20261109T221523_085456Z.json",
+        "batches/stage1_k0_batch5_20261109T221523_159294Z.json",
+        "batches/stage1_k0_batch6_20261109T221523_258870Z.json",
+        "batches/stage1_k0_batch7_20261109T221523_379223Z.json",
+        "batches/stage1_k0_batch8_20261109T221523_455391Z.json",
+        "batches/stage1_k0_batch9_20261109T221523_524350Z.json",
+        "batches/stage1_k1_batch0_20261109T221523_730354Z.json",
+        "batches/stage1_k1_batch1_20261109T221523_989661Z.json",
+        "batches/stage1_k1_batch2_20261109T221524_256084Z.json",
+        "batches/stage1_k1_batch3_20261109T221524_468984Z.json",
+        "batches/stage1_k1_batch4_20261109T221524_676897Z.json",
+        "batches/stage1_k1_batch5_20261109T221524_939494Z.json",
+        "batches/stage1_k1_batch6_20261109T221525_142046Z.json",
+        "batches/stage1_k1_batch7_20261109T221525_358084Z.json",
+        "batches/stage1_k1_batch8_20261109T221525_607074Z.json",
+        "batches/stage1_k1_batch9_20261109T221525_860081Z.json",
+        "batches/stage1_k2_batch0_20261109T221525_989479Z.json",
+        "batches/stage1_k2_batch1_20261109T221526_134568Z.json",
+        "batches/stage1_k2_batch2_20261109T221526_291809Z.json",
+        "batches/stage1_k2_batch3_20261109T221526_470602Z.json",
+        "batches/stage1_k2_batch4_20261109T221526_597987Z.json",
+        "batches/stage1_k2_batch5_20261109T221526_723589Z.json",
+        "batches/stage1_k2_batch6_20261109T221526_852790Z.json",
+        "batches/stage1_k2_batch7_20261109T221526_980405Z.json",
+        "batches/stage1_k2_batch8_20261109T221527_168853Z.json",
+        "batches/stage1_k2_batch9_20261109T221527_295463Z.json",
+        "batches/stage1_k3_batch0_20261109T221527_400780Z.json",
+        "batches/stage1_k3_batch1_20261109T221527_506340Z.json",
+        "batches/stage1_k3_batch2_20261109T221527_631875Z.json",
+        "batches/stage1_k3_batch3_20261109T221527_775946Z.json",
+        "batches/stage1_k3_batch4_20261109T221527_930869Z.json",
+        "batches/stage1_k3_batch5_20261109T221528_035353Z.json",
+        "batches/stage1_k3_batch6_20261109T221528_138196Z.json",
+        "batches/stage1_k3_batch7_20261109T221528_241444Z.json",
+        "batches/stage1_k3_batch8_20261109T221528_345331Z.json",
+        "batches/stage1_k3_batch9_20261109T221528_449983Z.json",
+        "batches/stage1_k4_batch0_20261109T221528_576051Z.json",
+        "batches/stage1_k4_batch1_20261109T221528_705784Z.json",
+        "batches/stage1_k4_batch2_20261109T221528_805333Z.json",
+        "batches/stage1_k4_batch3_20261109T221528_915076Z.json",
+        "batches/stage1_k4_batch4_20261109T221529_027151Z.json",
+        "batches/stage1_k4_batch5_20261109T221529_120298Z.json",
+        "batches/stage1_k4_batch6_20261109T221529_219207Z.json",
+        "batches/stage1_k4_batch7_20261109T221529_380496Z.json",
+        "batches/stage1_k4_batch8_20261109T221529_499427Z.json",
+        "batches/stage1_k4_batch9_20261109T221529_599664Z.json",
+        "batches/stage1_k5_batch0_20261109T221529_699283Z.json",
+        "batches/stage1_k5_batch1_20261109T221529_795191Z.json",
+        "batches/stage1_k5_batch2_20261109T221529_881798Z.json",
+        "batches/stage1_k5_batch3_20261109T221529_968445Z.json",
+        "batches/stage1_k5_batch4_20261109T221530_081530Z.json",
+        "batches/stage1_k5_batch5_20261109T221530_207616Z.json",
+        "batches/stage1_k5_batch6_20261109T221530_294777Z.json",
+        "batches/stage1_k5_batch7_20261109T221530_411708Z.json",
+        "batches/stage1_k5_batch8_20261109T221530_502245Z.json",
+        "batches/stage1_k5_batch9_20261109T221530_588879Z.json",
+        "batches/stage1_k6_batch0_20261109T221530_672046Z.json",
+        "batches/stage1_k6_batch1_20261109T221530_758880Z.json",
+        "batches/stage1_k6_batch2_20261109T221530_880719Z.json",
+        "batches/stage1_k6_batch3_20261109T221530_996184Z.json",
+        "batches/stage1_k6_batch4_20261109T221531_081190Z.json",
+        "batches/stage1_k6_batch5_20261109T221531_179812Z.json",
+        "batches/stage1_k6_batch6_20261109T221531_260106Z.json",
+        "batches/stage1_k6_batch7_20261109T221531_340522Z.json",
+        "batches/stage1_k6_batch8_20261109T221531_418149Z.json",
+        "batches/stage1_k6_batch9_20261109T221531_495649Z.json",
+        "batches/stage1_k7_batch0_20261109T221531_590455Z.json",
+        "batches/stage1_k7_batch1_20261109T221531_684864Z.json",
+        "batches/stage1_k7_batch2_20261109T221531_765128Z.json",
+        "batches/stage1_k7_batch3_20261109T221531_842307Z.json",
+        "batches/stage1_k7_batch4_20261109T221531_940886Z.json",
+        "batches/stage1_k7_batch5_20261109T221532_019497Z.json",
+        "batches/stage1_k7_batch6_20261109T221532_096658Z.json",
+        "batches/stage1_k7_batch7_20261109T221532_174181Z.json",
+        "batches/stage1_k7_batch8_20261109T221532_307185Z.json",
+        "batches/stage1_k7_batch9_20261109T221532_408317Z.json",
+        "batches/stage1_k8_batch0_20261109T221532_498704Z.json",
+        "batches/stage1_k8_batch1_20261109T221532_575559Z.json",
+        "batches/stage1_k8_batch2_20261109T221532_651769Z.json",
+        "batches/stage1_k8_batch3_20261109T221532_727174Z.json",
+        "batches/stage1_k8_batch4_20261109T221532_804291Z.json",
+        "batches/stage1_k8_batch5_20261109T221532_879656Z.json",
+        "batches/stage1_k8_batch6_20261109T221532_954833Z.json",
+        "batches/stage1_k8_batch7_20261109T221533_036750Z.json",
+        "batches/stage1_k8_batch8_20261109T221533_133775Z.json",
+        "batches/stage1_k8_batch9_20261109T221533_228457Z.json",
+        "batches/stage1_k9_batch0_20261109T221533_307048Z.json",
+        "batches/stage1_k9_batch1_20261109T221533_383548Z.json",
+        "batches/stage1_k9_batch2_20261109T221533_459420Z.json",
+        "batches/stage1_k9_batch3_20261109T221533_534986Z.json",
+        "batches/stage1_k9_batch4_20261109T221533_609522Z.json",
+        "batches/stage1_k9_batch5_20261109T221533_685001Z.json",
+        "batches/stage1_k9_batch6_20261109T221533_760778Z.json",
+        "batches/stage1_k9_batch7_20261109T221533_852383Z.json",
+        "batches/stage1_k9_batch8_20261109T221533_946211Z.json",
+        "batches/stage1_k9_batch9_20261109T221534_032583Z.json",
+        "batches/stage1_k10_batch0_20261109T221534_108915Z.json",
+        "batches/stage1_k10_batch1_20261109T221534_184515Z.json",
+        "batches/stage1_k10_batch2_20261109T221534_259694Z.json",
+        "batches/stage1_k10_batch3_20261109T221534_334110Z.json",
+        "batches/stage1_k10_batch4_20261109T221534_409368Z.json",
+        "batches/stage1_k10_batch5_20261109T221534_483490Z.json",
+        "batches/stage1_k10_batch6_20261109T221534_565620Z.json",
+        "batches/stage1_k10_batch7_20261109T221534_659634Z.json",
+        "batches/stage1_k10_batch8_20261109T221534_774506Z.json",
+        "batches/stage1_k10_batch9_20261109T221534_853425Z.json"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k0_batch0_20261109T221522_795012Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k0_batch1_20261109T221522_863230Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k0_batch2_20261109T221522_937087Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k0_batch3_20261109T221523_012362Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k0_batch4_20261109T221523_085456Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k0_batch5_20261109T221523_159294Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k0_batch6_20261109T221523_258870Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k0_batch7_20261109T221523_379223Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k0_batch8_20261109T221523_455391Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k0_batch9_20261109T221523_524350Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k1_batch0_20261109T221523_730354Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k1_batch1_20261109T221523_989661Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k1_batch2_20261109T221524_256084Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k1_batch3_20261109T221524_468984Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k1_batch4_20261109T221524_676897Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k1_batch5_20261109T221524_939494Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k1_batch6_20261109T221525_142046Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k1_batch7_20261109T221525_358084Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k1_batch8_20261109T221525_607074Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k1_batch9_20261109T221525_860081Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k2_batch0_20261109T221525_989479Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k2_batch1_20261109T221526_134568Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k2_batch2_20261109T221526_291809Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k2_batch3_20261109T221526_470602Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k2_batch4_20261109T221526_597987Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k2_batch5_20261109T221526_723589Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k2_batch6_20261109T221526_852790Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k2_batch7_20261109T221526_980405Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k2_batch8_20261109T221527_168853Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k2_batch9_20261109T221527_295463Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k3_batch0_20261109T221527_400780Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k3_batch1_20261109T221527_506340Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k3_batch2_20261109T221527_631875Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k3_batch3_20261109T221527_775946Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k3_batch4_20261109T221527_930869Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k3_batch5_20261109T221528_035353Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k3_batch6_20261109T221528_138196Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k3_batch7_20261109T221528_241444Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k3_batch8_20261109T221528_345331Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k3_batch9_20261109T221528_449983Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k4_batch0_20261109T221528_576051Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k4_batch1_20261109T221528_705784Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k4_batch2_20261109T221528_805333Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k4_batch3_20261109T221528_915076Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k4_batch4_20261109T221529_027151Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k4_batch5_20261109T221529_120298Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k4_batch6_20261109T221529_219207Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k4_batch7_20261109T221529_380496Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k4_batch8_20261109T221529_499427Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k4_batch9_20261109T221529_599664Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k5_batch0_20261109T221529_699283Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k5_batch1_20261109T221529_795191Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k5_batch2_20261109T221529_881798Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k5_batch3_20261109T221529_968445Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k5_batch4_20261109T221530_081530Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k5_batch5_20261109T221530_207616Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k5_batch6_20261109T221530_294777Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k5_batch7_20261109T221530_411708Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k5_batch8_20261109T221530_502245Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k5_batch9_20261109T221530_588879Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k6_batch0_20261109T221530_672046Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k6_batch1_20261109T221530_758880Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k6_batch2_20261109T221530_880719Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k6_batch3_20261109T221530_996184Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k6_batch4_20261109T221531_081190Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k6_batch5_20261109T221531_179812Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k6_batch6_20261109T221531_260106Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k6_batch7_20261109T221531_340522Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k6_batch8_20261109T221531_418149Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k6_batch9_20261109T221531_495649Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k7_batch0_20261109T221531_590455Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k7_batch1_20261109T221531_684864Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k7_batch2_20261109T221531_765128Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k7_batch3_20261109T221531_842307Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k7_batch4_20261109T221531_940886Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k7_batch5_20261109T221532_019497Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k7_batch6_20261109T221532_096658Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k7_batch7_20261109T221532_174181Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k7_batch8_20261109T221532_307185Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k7_batch9_20261109T221532_408317Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k8_batch0_20261109T221532_498704Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k8_batch1_20261109T221532_575559Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k8_batch2_20261109T221532_651769Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k8_batch3_20261109T221532_727174Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k8_batch4_20261109T221532_804291Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k8_batch5_20261109T221532_879656Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k8_batch6_20261109T221532_954833Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k8_batch7_20261109T221533_036750Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k8_batch8_20261109T221533_133775Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k8_batch9_20261109T221533_228457Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k9_batch0_20261109T221533_307048Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k9_batch1_20261109T221533_383548Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k9_batch2_20261109T221533_459420Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k9_batch3_20261109T221533_534986Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k9_batch4_20261109T221533_609522Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k9_batch5_20261109T221533_685001Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k9_batch6_20261109T221533_760778Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k9_batch7_20261109T221533_852383Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k9_batch8_20261109T221533_946211Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k9_batch9_20261109T221534_032583Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k10_batch0_20261109T221534_108915Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k10_batch1_20261109T221534_184515Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k10_batch2_20261109T221534_259694Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k10_batch3_20261109T221534_334110Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k10_batch4_20261109T221534_409368Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k10_batch5_20261109T221534_483490Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k10_batch6_20261109T221534_565620Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k10_batch7_20261109T221534_659634Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k10_batch8_20261109T221534_774506Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage1_k10_batch9_20261109T221534_853425Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority",
+        "first_zlib",
+        "best_observed_zlib",
+        "majority_zlib"
+      ]
+    }
+  ],
+  "load_audit": {
+    "batches": 110,
+    "method_results": 880,
+    "timing_records": 4400,
+    "recovery_checks": 880,
+    "files_verified": true,
+    "file_verification_scope": "analysis_data",
+    "verified_file_categories": [
+      "input_archives"
+    ],
+    "schema_version": 1,
+    "report_hash_status": "not_recorded",
+    "report_hashes_recorded": 0,
+    "report_hashes_verified": 0,
+    "archive_hashes_recorded": 0,
+    "archive_hashes_verified": 0,
+    "protocol_snapshot_verified": false,
+    "source_snapshots_verified": false,
+    "run_kind": "pilot"
+  },
+  "recorded_environments": [
+    {
+      "batches": 110,
+      "recorded": {
+        "bit_generator": "PCG64",
+        "generator_numpy": "2.5.4",
+        "numpy": "2.5.4",
+        "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+        "python": "3.13.18",
+        "timer_resolution_seconds": 4.166666666666666e-08,
+        "zlib": "1.2.12"
+      },
+      "comparison": {
+        "bit_generator": "match",
+        "generator_numpy": "match",
+        "numpy": "match",
+        "platform": "match",
+        "python": "match",
+        "timer_resolution_seconds": "match",
+        "zlib": "match"
+      }
+    }
+  ],
+  "expected": {
+    "batches": 110,
+    "method_results": 880,
+    "archive_hashes_recorded": 0
+  },
+  "finished_at_utc": "2026-11-28T16:59:52.865678+00:00"
+}

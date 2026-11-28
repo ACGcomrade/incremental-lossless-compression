@@ -1,0 +1,569 @@
+{
+  "verification_schema_version": 1,
+  "status": "passed",
+  "verified_at_utc": "2026-11-28T17:04:55.988025+00:00",
+  "scope": "Configuration routing, unified saved-run validation, new SHA-256 records, historical deterministic replay, and unchanged notebook results.",
+  "changes": {
+    "notebook_04": "Uses saved JSON probability, comparison index/role, pilot_run_id, bootstrap seed/resamples/confidence/method/quantile_method. Default remains p=0.1 and confidence=0.95.",
+    "notebooks_02_03": "Use the same load_run validation as notebook 04 and report missing historical fingerprint coverage.",
+    "new_run_schema": 2,
+    "new_fingerprints": [
+      "manifest.report_sha256 for each saved report",
+      "results[].archive_sha256 for each encoded archive"
+    ],
+    "existing_fingerprints_retained": [
+      "config_sha256",
+      "schedule_sha256",
+      "input.sha256"
+    ],
+    "hash_storage": "Full 64-character SHA-256 fingerprints in manifests/reports; no self-referential configuration hash field.",
+    "archive_hashing_timed": false,
+    "planning_metadata": "planning_half_width_bytes and planning_max_pilot_paired_sd_bytes describe the earlier sample-size plan; they are not execution controls.",
+    "reproduction_document_created": false
+  },
+  "tests": {
+    "command": ".venv/bin/python -m pytest -q",
+    "passed": 160,
+    "subtests_passed": 242,
+    "failed": 0,
+    "git_diff_check_passed": true,
+    "independent_review": "No blocking findings in settings and loader; default bootstrap output independently compared to baseline."
+  },
+  "new_schema_integration": {
+    "status": "passed",
+    "scope": "Temporary stage-99 integration check of actual runner -> loader -> replay, not a replacement experiment.",
+    "batches": 3,
+    "methods": 24,
+    "manifest_schema_version": 2,
+    "report_sha256_verified": 3,
+    "archive_sha256_verified": 24,
+    "missing_fingerprints": []
+  },
+  "notebook_verification": {
+    "notebooks_executed": 4,
+    "totals": {
+      "identical_statistical_variables": 77,
+      "identical_figure_data": 13,
+      "identical_display_tables": 33,
+      "identical_display_pngs": 13,
+      "blocked_attachment_read_attempts": 0,
+      "identical_exports": 25
+    },
+    "per_notebook": [
+      {
+        "notebook": "01_phase1_worked_examples",
+        "identical_statistical_variables": 24,
+        "identical_figure_data": 0,
+        "identical_display_tables": 0,
+        "identical_display_pngs": 0,
+        "expected_changed_output_cells": [],
+        "identical_exports": [],
+        "blocked_attachment_read_attempts": 0
+      },
+      {
+        "notebook": "02_phase1_uncompressed_differences",
+        "identical_statistical_variables": 11,
+        "identical_figure_data": 4,
+        "identical_display_tables": 4,
+        "identical_display_pngs": 4,
+        "expected_changed_output_cells": [
+          4
+        ],
+        "identical_exports": [
+          {
+            "file": "archive_bytes_vs_p.png",
+            "sha256": "c4a98c97e6b94304556a938c74e6e0ca4e626db27e90570e9f1496b1fbf83ec3"
+          },
+          {
+            "file": "hamming_cost_vs_p.png",
+            "sha256": "efbf0c00abdb424013d8ac69017fa344fef6009a7e8a3a79649cbae1d3d2a1ac"
+          },
+          {
+            "file": "memory_vs_p.png",
+            "sha256": "1f11ca2b95c0b8acb8d9ae442cca6a3159a6e82acede5d135f97d49cb5714c23"
+          },
+          {
+            "file": "time_vs_p.png",
+            "sha256": "846f095e7639edcf11f8968e511ac099ec3f2962f3401fc6b5b5fe2adbe6da91"
+          }
+        ],
+        "blocked_attachment_read_attempts": 0
+      },
+      {
+        "notebook": "03_phase1_zlib_differences",
+        "identical_statistical_variables": 21,
+        "identical_figure_data": 4,
+        "identical_display_tables": 11,
+        "identical_display_pngs": 4,
+        "expected_changed_output_cells": [
+          13
+        ],
+        "identical_exports": [
+          {
+            "file": "archive_bits_vs_entropy.png",
+            "sha256": "1e1fa28c1332bad99c33e09ee6751cd4962789e4bde068709f4baf65cd6ca057"
+          },
+          {
+            "file": "archive_bytes_vs_p.png",
+            "sha256": "c5eb84829c14f26372f32c52dcae3892a0c3cf237325280dea25aef11f6443a5"
+          },
+          {
+            "file": "memory_vs_p.png",
+            "sha256": "624cc68009cbe1a577391e6bcab6b759e7f5e251eca9b60f0a83ba8e121826f4"
+          },
+          {
+            "file": "shared_delivery.csv",
+            "sha256": "2446f2718c8bdab46950a7b38a60e7a0591c9396caf4dabfd2571bdd8b6532f8"
+          },
+          {
+            "file": "single_delivery_by_p.csv",
+            "sha256": "2e0e6e2192e00cc4c4e24ddcf8de197195c52a0f7471430d5904c64082225575"
+          },
+          {
+            "file": "time_vs_p.png",
+            "sha256": "f80d5d0427f9ed44343f0faf62e49b7590acaa09181e9a86dee64f7b6f64e523"
+          }
+        ],
+        "blocked_attachment_read_attempts": 0
+      },
+      {
+        "notebook": "04_phase1_full_experiment_and_analysis",
+        "identical_statistical_variables": 21,
+        "identical_figure_data": 5,
+        "identical_display_tables": 18,
+        "identical_display_pngs": 5,
+        "expected_changed_output_cells": [
+          3
+        ],
+        "identical_exports": [
+          {
+            "file": "archive_bits_vs_entropy.png",
+            "sha256": "7f9a702ea71fd20f51d3509acb84ad267863c706c9136b89c68b9c1c0d13db4d"
+          },
+          {
+            "file": "archive_bytes_pilot_vs_confirmation.png",
+            "sha256": "7f6f7fe4a0f1434cf73c819c7c4be89de16ed76abde99ed7205a29f8e0c80b83"
+          },
+          {
+            "file": "archive_bytes_vs_p.png",
+            "sha256": "318209ecd51fc98b313dc23eb975f007ee9281bfb9d8dc6bc8063762bc0a8dd3"
+          },
+          {
+            "file": "delivery_common_110_archive_scenario.csv",
+            "sha256": "4d94ef654f37ad3030f49b94192435d0b9fa5e78f1233553c86903c841f44809"
+          },
+          {
+            "file": "direct_observations.json",
+            "sha256": "20743d8e24177ba07879605bfefd216914846f7622085bc5be3d932714e43153"
+          },
+          {
+            "file": "entropy_comparison.csv",
+            "sha256": "658204940de5198b9130725265c3b45b003d28d28e3d2f60118f32dd28b9ee39"
+          },
+          {
+            "file": "memory_vs_p.png",
+            "sha256": "fd7b08c0dfd8d0275ef9ecedc68a80ce16bfed3d81b9e577285ce9e48b17a4c7"
+          },
+          {
+            "file": "method_summary_by_p.csv",
+            "sha256": "c83de2d8b53136fc1a1806e3fac8411399eb5400cfc9fa4ffbacb2377082c5a6"
+          },
+          {
+            "file": "observed_crossing_intervals.csv",
+            "sha256": "a1592fa647a9fb7964d6518e7efcfbfbcb1551503e5f428aa864b4e25175498c"
+          },
+          {
+            "file": "paired_size_comparisons_p010.csv",
+            "sha256": "b226d7d7357d5b28968fdadd0f27bfe790e3b01fd41d8eddfe1febcee5a8745a"
+          },
+          {
+            "file": "pilot_confirmation_common_p.csv",
+            "sha256": "eebd38a2ff00ec12ffd5c634fa7949e398104ed6a5555d2400d7999ec1c34c77"
+          },
+          {
+            "file": "shared_delivery_actual_collection.csv",
+            "sha256": "7c1782f47610e18f5532cc0b17504d7b0e6449d5520b05890137a48944f85b98"
+          },
+          {
+            "file": "single_delivery_by_p.csv",
+            "sha256": "473e263569c93ad1504e85ff1426e5efedd56ee880dadde4efbbb9020a9c8bc1"
+          },
+          {
+            "file": "size_resource_tradeoffs_p010.csv",
+            "sha256": "17c1f388b570a6c2411a81f1e36e0e8f30320dd36de111ad0cb2097cd9783393"
+          },
+          {
+            "file": "time_vs_p.png",
+            "sha256": "a5481f5fca716bed298f7da01b348097201454d28947eb29fdbdd5a4e3972e74"
+          }
+        ],
+        "blocked_attachment_read_attempts": 0
+      }
+    ],
+    "configuration_variant": {
+      "in_memory_configuration_only": true,
+      "historical_files_modified": false,
+      "focus_p": 0.2,
+      "focus_k": 20,
+      "confidence": 0.9,
+      "seed": 123456,
+      "resamples": 1000,
+      "comparison_order": [
+        1,
+        2,
+        3,
+        0
+      ],
+      "primary_selected_by_index": 0,
+      "primary_selected_at_last_position": true,
+      "configured_group_means_exact": true,
+      "dynamic_filename": "paired_size_comparisons_p020.csv",
+      "dynamic_interval_label": "90% interval (bytes)",
+      "unsupported_method_rejected": true,
+      "different_implementation_records_do_not_block_statistics": true
+    },
+    "structure_and_html_validation": [
+      {
+        "notebook": "01_phase1_worked_examples.ipynb",
+        "tables": 2,
+        "images": 0,
+        "errors": 0,
+        "local_links_exist": true,
+        "changed_cells": [],
+        "changed_output_cells": [],
+        "metadata_and_execution_counts_preserved": true
+      },
+      {
+        "notebook": "02_phase1_uncompressed_differences.ipynb",
+        "tables": 6,
+        "images": 4,
+        "errors": 0,
+        "local_links_exist": true,
+        "changed_cells": [
+          2,
+          4,
+          6,
+          7,
+          8
+        ],
+        "changed_output_cells": [
+          4
+        ],
+        "metadata_and_execution_counts_preserved": true
+      },
+      {
+        "notebook": "03_phase1_zlib_differences.ipynb",
+        "tables": 16,
+        "images": 4,
+        "errors": 0,
+        "local_links_exist": true,
+        "changed_cells": [
+          11,
+          13
+        ],
+        "changed_output_cells": [
+          13
+        ],
+        "metadata_and_execution_counts_preserved": true
+      },
+      {
+        "notebook": "04_phase1_full_experiment_and_analysis.ipynb",
+        "tables": 18,
+        "images": 5,
+        "errors": 0,
+        "local_links_exist": true,
+        "changed_cells": [
+          0,
+          1,
+          3,
+          6,
+          8,
+          11,
+          12,
+          13,
+          14,
+          16,
+          18,
+          19,
+          21,
+          23,
+          25,
+          27,
+          31
+        ],
+        "changed_output_cells": [
+          3
+        ],
+        "metadata_and_execution_counts_preserved": true
+      }
+    ],
+    "dependency_check": "All four notebooks executed with reads of Markdown, TeX, PDF, archived source attachments and document backups blocked; zero read attempts. Fresh experiment calls and writes into original result directories were blocked.",
+    "intentional_display_changes": "Only loading-cell audit text changed in notebooks 02, 03 and 04; saved statistical tables, figures and exports were unchanged."
+  },
+  "historical_replay": {
+    "run_count": 3,
+    "checks": {
+      "batches_regenerated": 2770,
+      "input_bytes_matches": 2770,
+      "input_sha256_matches": 2770,
+      "archive_size_matches": 21830,
+      "hamming_cost_matches": 16290,
+      "hamming_cost_not_applicable": 5540,
+      "roundtrip_matches": 21830,
+      "archive_sha256_matches": 0,
+      "methods_completed": 21830
+    },
+    "runs": [
+      {
+        "run_id": "20261104T051019_018346Z",
+        "verification_file": "20261104T051019_018346Z.json",
+        "verification_file_sha256": "4e76c8809ad4e479c123b066051e3088db7634917494c4cfad3ed9ad298b1d5c",
+        "status": "passed",
+        "checks": {
+          "batches_regenerated": 110,
+          "input_bytes_matches": 110,
+          "input_sha256_matches": 110,
+          "archive_size_matches": 550,
+          "hamming_cost_matches": 330,
+          "hamming_cost_not_applicable": 220,
+          "roundtrip_matches": 550,
+          "archive_sha256_matches": 0,
+          "methods_completed": 550
+        },
+        "not_recorded_counts": {
+          "config_sha256": 1,
+          "schedule": 1,
+          "report_sha256": 110,
+          "archive_sha256": 550
+        },
+        "load_audit": {
+          "batches": 110,
+          "method_results": 550,
+          "timing_records": 2750,
+          "recovery_checks": 550,
+          "files_verified": true,
+          "file_verification_scope": "analysis_data",
+          "verified_file_categories": [
+            "input_archives"
+          ],
+          "schema_version": 1,
+          "report_hash_status": "not_recorded",
+          "report_hashes_recorded": 0,
+          "report_hashes_verified": 0,
+          "archive_hashes_recorded": 0,
+          "archive_hashes_verified": 0,
+          "protocol_snapshot_verified": false,
+          "source_snapshots_verified": false,
+          "run_kind": "pilot"
+        },
+        "recorded_environments": [
+          {
+            "batches": 110,
+            "recorded": {
+              "bit_generator": "PCG64",
+              "generator_numpy": "2.5.4",
+              "numpy": "2.5.4",
+              "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+              "python": "3.13.18",
+              "timer_resolution_seconds": 4.166666666666666e-08,
+              "zlib": "1.2.12"
+            },
+            "comparison": {
+              "bit_generator": "match",
+              "generator_numpy": "match",
+              "numpy": "match",
+              "platform": "match",
+              "python": "match",
+              "timer_resolution_seconds": "match",
+              "zlib": "match"
+            }
+          }
+        ]
+      },
+      {
+        "run_id": "20261109T221522_649859Z",
+        "verification_file": "20261109T221522_649859Z.json",
+        "verification_file_sha256": "d97c919a50dbbbb128ca65bbd80621e87695236a28fcc2abaf10623de12f53fa",
+        "status": "passed",
+        "checks": {
+          "batches_regenerated": 110,
+          "input_bytes_matches": 110,
+          "input_sha256_matches": 110,
+          "archive_size_matches": 880,
+          "hamming_cost_matches": 660,
+          "hamming_cost_not_applicable": 220,
+          "roundtrip_matches": 880,
+          "archive_sha256_matches": 0,
+          "methods_completed": 880
+        },
+        "not_recorded_counts": {
+          "config_sha256": 1,
+          "schedule": 1,
+          "report_sha256": 110,
+          "archive_sha256": 880
+        },
+        "load_audit": {
+          "batches": 110,
+          "method_results": 880,
+          "timing_records": 4400,
+          "recovery_checks": 880,
+          "files_verified": true,
+          "file_verification_scope": "analysis_data",
+          "verified_file_categories": [
+            "input_archives"
+          ],
+          "schema_version": 1,
+          "report_hash_status": "not_recorded",
+          "report_hashes_recorded": 0,
+          "report_hashes_verified": 0,
+          "archive_hashes_recorded": 0,
+          "archive_hashes_verified": 0,
+          "protocol_snapshot_verified": false,
+          "source_snapshots_verified": false,
+          "run_kind": "pilot"
+        },
+        "recorded_environments": [
+          {
+            "batches": 110,
+            "recorded": {
+              "bit_generator": "PCG64",
+              "generator_numpy": "2.5.4",
+              "numpy": "2.5.4",
+              "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+              "python": "3.13.18",
+              "timer_resolution_seconds": 4.166666666666666e-08,
+              "zlib": "1.2.12"
+            },
+            "comparison": {
+              "bit_generator": "match",
+              "generator_numpy": "match",
+              "numpy": "match",
+              "platform": "match",
+              "python": "match",
+              "timer_resolution_seconds": "match",
+              "zlib": "match"
+            }
+          }
+        ]
+      },
+      {
+        "run_id": "20261110T071818_549793Z",
+        "verification_file": "20261110T071818_549793Z.json",
+        "verification_file_sha256": "b5dbe34942c5878c4be131470693c5f3007dc43c825fd014e6ec1068706433d7",
+        "status": "passed",
+        "checks": {
+          "batches_regenerated": 2550,
+          "input_bytes_matches": 2550,
+          "input_sha256_matches": 2550,
+          "archive_size_matches": 20400,
+          "hamming_cost_matches": 15300,
+          "hamming_cost_not_applicable": 5100,
+          "roundtrip_matches": 20400,
+          "archive_sha256_matches": 0,
+          "methods_completed": 20400
+        },
+        "not_recorded_counts": {
+          "report_sha256": 2550,
+          "archive_sha256": 20400
+        },
+        "load_audit": {
+          "batches": 2550,
+          "method_results": 20400,
+          "timing_records": 102000,
+          "recovery_checks": 20400,
+          "files_verified": true,
+          "file_verification_scope": "analysis_data",
+          "verified_file_categories": [
+            "configuration",
+            "schedule",
+            "input_archives"
+          ],
+          "schema_version": 1,
+          "report_hash_status": "not_recorded",
+          "report_hashes_recorded": 0,
+          "report_hashes_verified": 0,
+          "archive_hashes_recorded": 0,
+          "archive_hashes_verified": 0,
+          "protocol_snapshot_verified": false,
+          "source_snapshots_verified": false,
+          "run_kind": "confirmation"
+        },
+        "recorded_environments": [
+          {
+            "batches": 2550,
+            "recorded": {
+              "bit_generator": "PCG64",
+              "generator_numpy": "2.5.4",
+              "numpy": "2.5.4",
+              "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+              "python": "3.13.18",
+              "timer_resolution_seconds": 4.166666666666666e-08,
+              "zlib": "1.2.12"
+            },
+            "comparison": {
+              "bit_generator": "match",
+              "generator_numpy": "match",
+              "numpy": "match",
+              "platform": "match",
+              "python": "match",
+              "timer_resolution_seconds": "match",
+              "zlib": "match"
+            }
+          }
+        ]
+      }
+    ],
+    "missing_information": [
+      {
+        "kind": "report_sha256",
+        "count": 2770,
+        "consequence": "No original file fingerprint exists for saved batch reports. Current structural and numerical consistency checks passed; this does not establish past report-file immutability."
+      },
+      {
+        "kind": "archive_sha256",
+        "count": 21830,
+        "consequence": "No original encoded-archive fingerprint exists. Replayed sizes, applicable Hamming costs and full recovery match; equality with historical encoded bytes cannot be certified."
+      },
+      {
+        "kind": "pilot_config_sha256",
+        "count": 2,
+        "consequence": "Both pilots retain saved JSON configuration, but no original fingerprint of its file bytes was recorded."
+      },
+      {
+        "kind": "pilot_schedule",
+        "count": 2,
+        "consequence": "Both pilots lack a separately frozen schedule file and its fingerprint. Saved batch/seed records still allow exact input regeneration."
+      }
+    ],
+    "historical_performance_remeasured": false,
+    "performance_note": "Original timing and memory records were read and validated for internal consistency, not replaced. Exact newly measured time or memory is not established by deterministic data replay."
+  },
+  "preservation": {
+    "historical_files_checked": 5577,
+    "historical_files_changed": 0,
+    "current_verification_baseline_aggregate_sha256": "cf872827262a0909b5645c601f20b9412972886b204ee20e80385e4e572fc94b",
+    "current_verification_after_aggregate_sha256": "cf872827262a0909b5645c601f20b9412972886b204ee20e80385e4e572fc94b",
+    "baseline_scope_note": "These aggregate fingerprints were captured before and after this optimization task, not at the dates of the historical experiments.",
+    "current_configs": {
+      "experiment/phase1-experiment.json": {
+        "unchanged": true,
+        "sha256": "0a281051f9e0505deabdde0b6736b7aeb617fb05a40faa3db24c85105ad7d46f"
+      },
+      "experiment/phase1-pilot.json": {
+        "unchanged": true,
+        "sha256": "f4d8635e5fb65f545eec8394c3b79719b57b58a1af5394f3fb032e0121e09a82"
+      },
+      "experiment/phase1-zlib-differences.json": {
+        "unchanged": true,
+        "sha256": "eeb8b1cc7aa682c096d9218c9b62197f3d78e5c9dbfde8b867fc3b2ae345db66"
+      }
+    },
+    "core_implementations_unchanged": {
+      "src/reference_delta/data.py": true,
+      "src/reference_delta/codecs.py": true,
+      "src/reference_delta/measurements.py": true,
+      "src/reference_delta/__init__.py": true
+    },
+    "historical_manifests_backfilled": false
+  }
+}

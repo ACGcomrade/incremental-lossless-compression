@@ -1,4 +1,4 @@
-"""Small confirmation runs validate provenance and order, not performance."""
+"""Small confirmation runs validate data integrity and order, not performance."""
 
 from copy import deepcopy
 from hashlib import sha256
@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from reference_delta import pilot
-from reference_delta.codecs import ALL_METHODS, METHODS, decode
+from reference_delta.codecs import ALL_METHODS, METHODS, decode, encode
 from reference_delta.data import generate_batch
 
 
@@ -23,8 +23,9 @@ def confirmation_config():
         run_kind="confirmation", B=3, n_bits=9,
         p_indices=[0, 1, 2], p_denominator=20, batches_per_p=2,
         batch_order={"kind": "shuffled_p_blocks", "seed": 20261110},
-        protocol_file="experiment/frozen-protocol.md",
     )
+    config.pop("protocol_file", None)
+    config.pop("analysis", None)
     # Tests never consume the production confirmation stage's input identities.
     config["random"]["stage_id"] = 99
     config["timing"].update(warmup_runs=0, repeats=1)
@@ -32,7 +33,7 @@ def confirmation_config():
 
 
 @pytest.fixture
-def frozen_project(tmp_path, monkeypatch):
+def local_project(tmp_path, monkeypatch):
     original = pilot.PROJECT
     project = tmp_path / "project"
     for source in (original / "src" / "reference_delta").glob("*.py"):
@@ -40,10 +41,9 @@ def frozen_project(tmp_path, monkeypatch):
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, destination)
     for name in ("pyproject.toml", "uv.lock", ".python-version"):
-        shutil.copyfile(original / name, project / name)
-    protocol = project / "experiment" / "frozen-protocol.md"
-    protocol.parent.mkdir()
-    protocol.write_bytes(b"# Frozen test protocol\n\nUse the declared test configuration.\n")
+        if (original / name).is_file():
+            shutil.copyfile(original / name, project / name)
+    (project / "experiment").mkdir()
     monkeypatch.setattr(pilot, "PROJECT", project)
     return project
 
@@ -93,8 +93,6 @@ def test_legacy_schedule_keeps_configured_p_order(confirmation_config):
     {"batch_order": {"kind": "shuffled_p_blocks", "seed": True}},
     {"batch_order": {"kind": "shuffled_p_blocks", "seed": 1, "typo": 2}},
     {"methods": list(METHODS)},
-    {"protocol_file": None},
-    {"protocol_file": "../outside.md"},
     {"p_indices": [0, 0]},
 ])
 def test_invalid_confirmation_is_rejected_before_output(
@@ -107,16 +105,16 @@ def test_invalid_confirmation_is_rejected_before_output(
     assert not output.exists()
 
 
-def test_minimal_confirmation_cli_freezes_protocol_and_preserves_schedule(
-    frozen_project, confirmation_config, monkeypatch, capsys,
+def test_minimal_confirmation_cli_preserves_data_without_protocol(
+    local_project, confirmation_config, monkeypatch, capsys,
 ):
     config = confirmation_config
-    config_path = frozen_project / "experiment" / "confirmation.json"
+    assert "protocol_file" not in config
+    config_path = local_project / "experiment" / "confirmation.json"
     # Preserve the actual source bytes, including its chosen formatting.
     config_bytes = json.dumps(config, separators=(",", ":")).encode() + b"\n"
     config_path.write_bytes(config_bytes)
-    protocol_bytes = (frozen_project / config["protocol_file"]).read_bytes()
-    output = frozen_project / "experiment" / "results" / "confirmation"
+    output = local_project / "experiment" / "results" / "confirmation"
     original_measure = pilot.measure_batch
     measured = []
 
@@ -126,7 +124,8 @@ def test_minimal_confirmation_cli_freezes_protocol_and_preserves_schedule(
         assert manifest["status"] == "running"
         assert manifest["current_schedule_index"] == len(measured)
         assert (directory / "config.json").read_bytes() == config_bytes
-        assert (directory / manifest["protocol"]["path"]).read_bytes() == protocol_bytes
+        assert manifest["protocol"] is None
+        assert not (directory / "protocol").exists()
         assert (directory / manifest["schedule_file"]).is_file()
         measured.append((batch["metadata"]["k"], batch["metadata"]["batch_index"]))
         return original_measure(batch, **kwargs)
@@ -136,6 +135,7 @@ def test_minimal_confirmation_cli_freezes_protocol_and_preserves_schedule(
     directory = next(output.iterdir())
     manifest = json.loads((directory / "manifest.json").read_text())
     assert manifest["run_kind"] == "confirmation"
+    assert manifest["schema_version"] == 2
     assert manifest["status"] == "complete"
     assert manifest["completed_batches"] == manifest["expected_batches"] == 6
     assert manifest["method_results"] == manifest["timing_records"] == 48
@@ -149,12 +149,11 @@ def test_minimal_confirmation_cli_freezes_protocol_and_preserves_schedule(
     assert measured == [(row["k"], row["batch_index"]) for row in schedule["batches"]]
     assert sha256(config_bytes).hexdigest() == manifest["config_sha256"]
     assert sha256((directory / "schedule.json").read_bytes()).hexdigest() == manifest["schedule_sha256"]
-    protocol = manifest["protocol"]
-    assert protocol["source_path"] == config["protocol_file"]
-    assert sha256((directory / protocol["path"]).read_bytes()).hexdigest() == protocol["sha256"]
-    assert sha256(protocol_bytes).hexdigest() == protocol["sha256"]
+    assert manifest["protocol"] is None
+    assert set(manifest["report_sha256"]) == set(manifest["reports"])
 
     for sequence_index, (relative, entry) in enumerate(zip(manifest["reports"], schedule["batches"])):
+        assert sha256((directory / relative).read_bytes()).hexdigest() == manifest["report_sha256"][relative]
         report = json.loads((directory / relative).read_text())
         assert report["execution"] == {
             "sequence_index": sequence_index, "run_kind": "confirmation",
@@ -172,25 +171,29 @@ def test_minimal_confirmation_cli_freezes_protocol_and_preserves_schedule(
         content = (directory / report["input"]["path"]).read_bytes()
         assert sha256(content).hexdigest() == report["input"]["sha256"]
         assert np.array_equal(decode(content, "raw"), expected)
+        for row in report["results"]:
+            archive = encode(
+                expected, row["method"],
+                zlib_level=config["zlib"]["level"], zlib_wbits=config["zlib"]["wbits"],
+            )
+            assert row["archive_sha256"] == sha256(archive).hexdigest()
     for relative, fingerprint in manifest["source_sha256"].items():
         assert sha256((directory / "source" / relative).read_bytes()).hexdigest() == fingerprint
-        assert sha256((frozen_project / relative).read_bytes()).hexdigest() == fingerprint
+        assert sha256((local_project / relative).read_bytes()).hexdigest() == fingerprint
     text = capsys.readouterr().out
     assert "Run kind: confirmation" in text
     assert "Saved run:" in text
 
 
 @pytest.mark.parametrize("target", [
-    "config_snapshot", "schedule_snapshot", "protocol_snapshot",
-    "protocol_source", "source_snapshot", "source_original", "config_source",
-    "source_added", "supplied_configuration",
+    "config_snapshot", "schedule_snapshot", "config_source", "supplied_configuration",
 ])
-def test_changed_frozen_artifact_marks_confirmation_failed(
-    tmp_path, frozen_project, confirmation_config, monkeypatch, target,
+def test_changed_configuration_or_schedule_marks_confirmation_failed(
+    tmp_path, local_project, confirmation_config, monkeypatch, target,
 ):
     config = confirmation_config
     config.update(p_indices=[0], batches_per_p=1)
-    config_path = frozen_project / "experiment" / "confirmation.json"
+    config_path = local_project / "experiment" / "confirmation.json"
     config_path.write_text(json.dumps(config))
     output = tmp_path / "runs"
     original_measure = pilot.measure_batch
@@ -198,16 +201,10 @@ def test_changed_frozen_artifact_marks_confirmation_failed(
     def change_after_measurement(batch, **kwargs):
         report = original_measure(batch, **kwargs)
         directory = next(output.iterdir())
-        manifest = json.loads((directory / "manifest.json").read_text())
         paths = {
             "config_snapshot": directory / "config.json",
             "schedule_snapshot": directory / "schedule.json",
-            "protocol_snapshot": directory / manifest["protocol"]["path"],
-            "protocol_source": frozen_project / config["protocol_file"],
-            "source_snapshot": directory / "source" / "src" / "reference_delta" / "pilot.py",
-            "source_original": frozen_project / "src" / "reference_delta" / "pilot.py",
             "config_source": config_path,
-            "source_added": frozen_project / "src" / "reference_delta" / "added.py",
         }
         if target == "supplied_configuration":
             config["B"] += 1
@@ -225,3 +222,124 @@ def test_changed_frozen_artifact_marks_confirmation_failed(
     assert manifest["status"] == "failed"
     assert manifest["completed_batches"] == 1
     assert "changed during the run" in manifest["error"]
+
+
+def test_modified_report_prevents_successful_completion(
+    tmp_path, local_project, confirmation_config, monkeypatch,
+):
+    config = confirmation_config
+    config.update(p_indices=[0], batches_per_p=2)
+    output = tmp_path / "runs"
+    original_save = pilot.save_report
+    saved = []
+
+    def change_previous_report(report, directory):
+        path = original_save(report, directory)
+        if saved:
+            # Even a valid JSON whitespace edit must invalidate the full-file hash.
+            saved[0].write_bytes(saved[0].read_bytes() + b"\n")
+        saved.append(path)
+        return path
+
+    monkeypatch.setattr(pilot, "save_report", change_previous_report)
+    with pytest.raises(RuntimeError, match="Report .* changed during the run"):
+        pilot.run_pilot(config, output)
+    directory = next(output.iterdir())
+    manifest = json.loads((directory / "manifest.json").read_text())
+    assert manifest["status"] == "failed"
+    assert manifest["completed_batches"] == 2
+    assert set(manifest["report_sha256"]) == set(manifest["reports"])
+    first = manifest["reports"][0]
+    assert manifest["report_sha256"][first] != sha256((directory / first).read_bytes()).hexdigest()
+
+
+def test_invalid_analysis_settings_are_rejected_before_output(
+    tmp_path, confirmation_config,
+):
+    analysis = json.loads(
+        (Path(__file__).resolve().parents[1] / "experiment" / "phase1-experiment.json").read_text()
+    )["analysis"]
+    analysis["bootstrap"]["confidence"] = 2
+    confirmation_config.update(
+        analysis=analysis, p_indices=[10], p_denominator=100, batches_per_p=1,
+    )
+    output = tmp_path / "runs"
+    with pytest.raises(ValueError, match="confidence"):
+        pilot.run_pilot(confirmation_config, output)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("protocol_file", [None, "experiment/missing.md", "../outside.tex"])
+def test_legacy_protocol_reference_does_not_affect_run(
+    tmp_path, local_project, confirmation_config, protocol_file,
+):
+    config = confirmation_config
+    config.update(p_indices=[1], batches_per_p=1, protocol_file=protocol_file)
+    directory = pilot.run_pilot(config, tmp_path / "runs")
+    manifest = json.loads((directory / "manifest.json").read_text())
+    assert manifest["status"] == "complete"
+    assert manifest["protocol"] is None
+    assert not (directory / "protocol").exists()
+    assert json.loads((directory / "config.json").read_text())["protocol_file"] == protocol_file
+    report = json.loads((directory / manifest["reports"][0]).read_text())
+    expected = generate_batch(
+        3, 9, 1, 0, root_seed=config["random"]["root_seed"],
+        stage_id=99, p_denominator=20,
+    )["X"]
+    assert np.array_equal(decode((directory / report["input"]["path"]).read_bytes(), "raw"), expected)
+    assert all(row["roundtrip_ok"] for row in report["results"])
+
+
+@pytest.mark.parametrize("keep_sources", [True, False])
+def test_missing_source_attachments_do_not_block_run_or_analysis(
+    tmp_path, local_project, confirmation_config, keep_sources,
+):
+    from reference_delta.analysis import load_run
+
+    for name in ("pyproject.toml", "uv.lock", ".python-version"):
+        (local_project / name).unlink(missing_ok=True)
+    if not keep_sources:
+        shutil.rmtree(local_project / "src")
+    confirmation_config.update(p_indices=[0], batches_per_p=1)
+    directory = pilot.run_pilot(confirmation_config, tmp_path / "runs")
+    manifest = json.loads((directory / "manifest.json").read_text())
+    assert manifest["status"] == "complete"
+    assert bool(manifest["source_sha256"]) is keep_sources
+    assert all(path.startswith("src/") for path in manifest["source_sha256"])
+    loaded = load_run(directory)
+    assert loaded["audit"]["batches"] == 1
+    assert loaded["audit"]["recovery_checks"] == len(ALL_METHODS)
+
+
+@pytest.mark.parametrize("target", [
+    "snapshot_removed", "original_removed", "original_changed", "source_added",
+])
+def test_source_attachment_changes_do_not_block_run(
+    tmp_path, local_project, confirmation_config, monkeypatch, target,
+):
+    config = confirmation_config
+    config.update(p_indices=[0], batches_per_p=1)
+    output = tmp_path / "runs"
+    original_measure = pilot.measure_batch
+
+    def change_attachment_after_measurement(batch, **kwargs):
+        report = original_measure(batch, **kwargs)
+        directory = next(output.iterdir())
+        source = local_project / "src" / "reference_delta" / "pilot.py"
+        if target == "snapshot_removed":
+            shutil.rmtree(directory / "source")
+        elif target == "original_removed":
+            source.unlink()
+        elif target == "original_changed":
+            source.write_text(source.read_text() + "\n# Modified attachment.\n")
+        else:
+            source.with_name("added.py").write_text("# New source attachment.\n")
+        return report
+
+    monkeypatch.setattr(pilot, "measure_batch", change_attachment_after_measurement)
+    directory = pilot.run_pilot(config, output)
+    manifest = json.loads((directory / "manifest.json").read_text())
+    assert manifest["status"] == "complete"
+    assert manifest["completed_batches"] == 1
+    report = json.loads((directory / manifest["reports"][0]).read_text())
+    assert all(row["roundtrip_ok"] for row in report["results"])

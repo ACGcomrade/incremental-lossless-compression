@@ -1,0 +1,1421 @@
+{
+  "verification_schema_version": 1,
+  "status": "passed",
+  "run_id": "20261104T051019_018346Z",
+  "run_directory": "/Volumes/ACGcomrade_entelechy/kaiForever/incremental-lossless-compression/experiment/results/pilot/20261104T051019_018346Z",
+  "started_at_utc": "2026-11-28T16:59:52.134007+00:00",
+  "scope": {
+    "data_regeneration": "Saved configuration and per-batch seed identifiers.",
+    "codec_replay": "Saved methods and zlib parameters; size, Hamming cost, and full recovery.",
+    "historical_encoded_bytes": "Verified only where archive_sha256 was recorded; missing hashes are not_recorded.",
+    "performance": "No timing or memory measurements; saved measurement consistency is checked by load_run only.",
+    "environment": "Recorded/current versions are compared for context; successful content checks determine replay status.",
+    "attachments": "Protocol documents and archived source attachments are not read or required."
+  },
+  "current_environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.4",
+    "zlib": "1.2.12",
+    "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+    "timer_resolution_seconds": 4.166666666666666e-08,
+    "generator_numpy": "2.5.4",
+    "bit_generator": "PCG64"
+  },
+  "checks": {
+    "batches_regenerated": 110,
+    "input_bytes_matches": 110,
+    "input_sha256_matches": 110,
+    "archive_size_matches": 550,
+    "hamming_cost_matches": 330,
+    "hamming_cost_not_applicable": 220,
+    "roundtrip_matches": 550,
+    "archive_sha256_matches": 0,
+    "methods_completed": 550
+  },
+  "not_recorded": [
+    {
+      "kind": "config_sha256",
+      "files": [
+        "config.json"
+      ]
+    },
+    {
+      "kind": "schedule",
+      "files": []
+    },
+    {
+      "kind": "report_sha256",
+      "files": [
+        "batches/stage0_k0_batch0_20261104T051019_061123Z.json",
+        "batches/stage0_k0_batch1_20261104T051019_078076Z.json",
+        "batches/stage0_k0_batch2_20261104T051019_093926Z.json",
+        "batches/stage0_k0_batch3_20261104T051019_110645Z.json",
+        "batches/stage0_k0_batch4_20261104T051019_128770Z.json",
+        "batches/stage0_k0_batch5_20261104T051019_144650Z.json",
+        "batches/stage0_k0_batch6_20261104T051019_163338Z.json",
+        "batches/stage0_k0_batch7_20261104T051019_193554Z.json",
+        "batches/stage0_k0_batch8_20261104T051019_217369Z.json",
+        "batches/stage0_k0_batch9_20261104T051019_230045Z.json",
+        "batches/stage0_k1_batch0_20261104T051019_246603Z.json",
+        "batches/stage0_k1_batch1_20261104T051019_261330Z.json",
+        "batches/stage0_k1_batch2_20261104T051019_275585Z.json",
+        "batches/stage0_k1_batch3_20261104T051019_288685Z.json",
+        "batches/stage0_k1_batch4_20261104T051019_300936Z.json",
+        "batches/stage0_k1_batch5_20261104T051019_312627Z.json",
+        "batches/stage0_k1_batch6_20261104T051019_323928Z.json",
+        "batches/stage0_k1_batch7_20261104T051019_335193Z.json",
+        "batches/stage0_k1_batch8_20261104T051019_346587Z.json",
+        "batches/stage0_k1_batch9_20261104T051019_357725Z.json",
+        "batches/stage0_k2_batch0_20261104T051019_370072Z.json",
+        "batches/stage0_k2_batch1_20261104T051019_382107Z.json",
+        "batches/stage0_k2_batch2_20261104T051019_393716Z.json",
+        "batches/stage0_k2_batch3_20261104T051019_404850Z.json",
+        "batches/stage0_k2_batch4_20261104T051019_415961Z.json",
+        "batches/stage0_k2_batch5_20261104T051019_427065Z.json",
+        "batches/stage0_k2_batch6_20261104T051019_438552Z.json",
+        "batches/stage0_k2_batch7_20261104T051019_452113Z.json",
+        "batches/stage0_k2_batch8_20261104T051019_463639Z.json",
+        "batches/stage0_k2_batch9_20261104T051019_477840Z.json",
+        "batches/stage0_k3_batch0_20261104T051019_489115Z.json",
+        "batches/stage0_k3_batch1_20261104T051019_501624Z.json",
+        "batches/stage0_k3_batch2_20261104T051019_514001Z.json",
+        "batches/stage0_k3_batch3_20261104T051019_525841Z.json",
+        "batches/stage0_k3_batch4_20261104T051019_537719Z.json",
+        "batches/stage0_k3_batch5_20261104T051019_549825Z.json",
+        "batches/stage0_k3_batch6_20261104T051019_561086Z.json",
+        "batches/stage0_k3_batch7_20261104T051019_573229Z.json",
+        "batches/stage0_k3_batch8_20261104T051019_585386Z.json",
+        "batches/stage0_k3_batch9_20261104T051019_596730Z.json",
+        "batches/stage0_k4_batch0_20261104T051019_607599Z.json",
+        "batches/stage0_k4_batch1_20261104T051019_618737Z.json",
+        "batches/stage0_k4_batch2_20261104T051019_629759Z.json",
+        "batches/stage0_k4_batch3_20261104T051019_640365Z.json",
+        "batches/stage0_k4_batch4_20261104T051019_650894Z.json",
+        "batches/stage0_k4_batch5_20261104T051019_661645Z.json",
+        "batches/stage0_k4_batch6_20261104T051019_672102Z.json",
+        "batches/stage0_k4_batch7_20261104T051019_682852Z.json",
+        "batches/stage0_k4_batch8_20261104T051019_693416Z.json",
+        "batches/stage0_k4_batch9_20261104T051019_704415Z.json",
+        "batches/stage0_k5_batch0_20261104T051019_715839Z.json",
+        "batches/stage0_k5_batch1_20261104T051019_728281Z.json",
+        "batches/stage0_k5_batch2_20261104T051019_739437Z.json",
+        "batches/stage0_k5_batch3_20261104T051019_750761Z.json",
+        "batches/stage0_k5_batch4_20261104T051019_761320Z.json",
+        "batches/stage0_k5_batch5_20261104T051019_772177Z.json",
+        "batches/stage0_k5_batch6_20261104T051019_783054Z.json",
+        "batches/stage0_k5_batch7_20261104T051019_794152Z.json",
+        "batches/stage0_k5_batch8_20261104T051019_804693Z.json",
+        "batches/stage0_k5_batch9_20261104T051019_815241Z.json",
+        "batches/stage0_k6_batch0_20261104T051019_829285Z.json",
+        "batches/stage0_k6_batch1_20261104T051019_844975Z.json",
+        "batches/stage0_k6_batch2_20261104T051019_863879Z.json",
+        "batches/stage0_k6_batch3_20261104T051019_885630Z.json",
+        "batches/stage0_k6_batch4_20261104T051019_904681Z.json",
+        "batches/stage0_k6_batch5_20261104T051019_923151Z.json",
+        "batches/stage0_k6_batch6_20261104T051019_943067Z.json",
+        "batches/stage0_k6_batch7_20261104T051019_961350Z.json",
+        "batches/stage0_k6_batch8_20261104T051019_979553Z.json",
+        "batches/stage0_k6_batch9_20261104T051019_997850Z.json",
+        "batches/stage0_k7_batch0_20261104T051020_018873Z.json",
+        "batches/stage0_k7_batch1_20261104T051020_040673Z.json",
+        "batches/stage0_k7_batch2_20261104T051020_054644Z.json",
+        "batches/stage0_k7_batch3_20261104T051020_067618Z.json",
+        "batches/stage0_k7_batch4_20261104T051020_086103Z.json",
+        "batches/stage0_k7_batch5_20261104T051020_100030Z.json",
+        "batches/stage0_k7_batch6_20261104T051020_112328Z.json",
+        "batches/stage0_k7_batch7_20261104T051020_125740Z.json",
+        "batches/stage0_k7_batch8_20261104T051020_137685Z.json",
+        "batches/stage0_k7_batch9_20261104T051020_153732Z.json",
+        "batches/stage0_k8_batch0_20261104T051020_168674Z.json",
+        "batches/stage0_k8_batch1_20261104T051020_184281Z.json",
+        "batches/stage0_k8_batch2_20261104T051020_197482Z.json",
+        "batches/stage0_k8_batch3_20261104T051020_211471Z.json",
+        "batches/stage0_k8_batch4_20261104T051020_226565Z.json",
+        "batches/stage0_k8_batch5_20261104T051020_239663Z.json",
+        "batches/stage0_k8_batch6_20261104T051020_252278Z.json",
+        "batches/stage0_k8_batch7_20261104T051020_263264Z.json",
+        "batches/stage0_k8_batch8_20261104T051020_274477Z.json",
+        "batches/stage0_k8_batch9_20261104T051020_285403Z.json",
+        "batches/stage0_k9_batch0_20261104T051020_297146Z.json",
+        "batches/stage0_k9_batch1_20261104T051020_308701Z.json",
+        "batches/stage0_k9_batch2_20261104T051020_319476Z.json",
+        "batches/stage0_k9_batch3_20261104T051020_333429Z.json",
+        "batches/stage0_k9_batch4_20261104T051020_344377Z.json",
+        "batches/stage0_k9_batch5_20261104T051020_355405Z.json",
+        "batches/stage0_k9_batch6_20261104T051020_366022Z.json",
+        "batches/stage0_k9_batch7_20261104T051020_376680Z.json",
+        "batches/stage0_k9_batch8_20261104T051020_387336Z.json",
+        "batches/stage0_k9_batch9_20261104T051020_398555Z.json",
+        "batches/stage0_k10_batch0_20261104T051020_410365Z.json",
+        "batches/stage0_k10_batch1_20261104T051020_421184Z.json",
+        "batches/stage0_k10_batch2_20261104T051020_432397Z.json",
+        "batches/stage0_k10_batch3_20261104T051020_443484Z.json",
+        "batches/stage0_k10_batch4_20261104T051020_454408Z.json",
+        "batches/stage0_k10_batch5_20261104T051020_465952Z.json",
+        "batches/stage0_k10_batch6_20261104T051020_478696Z.json",
+        "batches/stage0_k10_batch7_20261104T051020_491313Z.json",
+        "batches/stage0_k10_batch8_20261104T051020_503373Z.json",
+        "batches/stage0_k10_batch9_20261104T051020_514964Z.json"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k0_batch0_20261104T051019_061123Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k0_batch1_20261104T051019_078076Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k0_batch2_20261104T051019_093926Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k0_batch3_20261104T051019_110645Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k0_batch4_20261104T051019_128770Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k0_batch5_20261104T051019_144650Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k0_batch6_20261104T051019_163338Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k0_batch7_20261104T051019_193554Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k0_batch8_20261104T051019_217369Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k0_batch9_20261104T051019_230045Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k1_batch0_20261104T051019_246603Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k1_batch1_20261104T051019_261330Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k1_batch2_20261104T051019_275585Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k1_batch3_20261104T051019_288685Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k1_batch4_20261104T051019_300936Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k1_batch5_20261104T051019_312627Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k1_batch6_20261104T051019_323928Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k1_batch7_20261104T051019_335193Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k1_batch8_20261104T051019_346587Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k1_batch9_20261104T051019_357725Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k2_batch0_20261104T051019_370072Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k2_batch1_20261104T051019_382107Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k2_batch2_20261104T051019_393716Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k2_batch3_20261104T051019_404850Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k2_batch4_20261104T051019_415961Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k2_batch5_20261104T051019_427065Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k2_batch6_20261104T051019_438552Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k2_batch7_20261104T051019_452113Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k2_batch8_20261104T051019_463639Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k2_batch9_20261104T051019_477840Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k3_batch0_20261104T051019_489115Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k3_batch1_20261104T051019_501624Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k3_batch2_20261104T051019_514001Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k3_batch3_20261104T051019_525841Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k3_batch4_20261104T051019_537719Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k3_batch5_20261104T051019_549825Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k3_batch6_20261104T051019_561086Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k3_batch7_20261104T051019_573229Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k3_batch8_20261104T051019_585386Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k3_batch9_20261104T051019_596730Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k4_batch0_20261104T051019_607599Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k4_batch1_20261104T051019_618737Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k4_batch2_20261104T051019_629759Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k4_batch3_20261104T051019_640365Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k4_batch4_20261104T051019_650894Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k4_batch5_20261104T051019_661645Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k4_batch6_20261104T051019_672102Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k4_batch7_20261104T051019_682852Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k4_batch8_20261104T051019_693416Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k4_batch9_20261104T051019_704415Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k5_batch0_20261104T051019_715839Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k5_batch1_20261104T051019_728281Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k5_batch2_20261104T051019_739437Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k5_batch3_20261104T051019_750761Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k5_batch4_20261104T051019_761320Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k5_batch5_20261104T051019_772177Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k5_batch6_20261104T051019_783054Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k5_batch7_20261104T051019_794152Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k5_batch8_20261104T051019_804693Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k5_batch9_20261104T051019_815241Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k6_batch0_20261104T051019_829285Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k6_batch1_20261104T051019_844975Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k6_batch2_20261104T051019_863879Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k6_batch3_20261104T051019_885630Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k6_batch4_20261104T051019_904681Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k6_batch5_20261104T051019_923151Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k6_batch6_20261104T051019_943067Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k6_batch7_20261104T051019_961350Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k6_batch8_20261104T051019_979553Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k6_batch9_20261104T051019_997850Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k7_batch0_20261104T051020_018873Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k7_batch1_20261104T051020_040673Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k7_batch2_20261104T051020_054644Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k7_batch3_20261104T051020_067618Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k7_batch4_20261104T051020_086103Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k7_batch5_20261104T051020_100030Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k7_batch6_20261104T051020_112328Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k7_batch7_20261104T051020_125740Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k7_batch8_20261104T051020_137685Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k7_batch9_20261104T051020_153732Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k8_batch0_20261104T051020_168674Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k8_batch1_20261104T051020_184281Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k8_batch2_20261104T051020_197482Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k8_batch3_20261104T051020_211471Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k8_batch4_20261104T051020_226565Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k8_batch5_20261104T051020_239663Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k8_batch6_20261104T051020_252278Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k8_batch7_20261104T051020_263264Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k8_batch8_20261104T051020_274477Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k8_batch9_20261104T051020_285403Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k9_batch0_20261104T051020_297146Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k9_batch1_20261104T051020_308701Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k9_batch2_20261104T051020_319476Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k9_batch3_20261104T051020_333429Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k9_batch4_20261104T051020_344377Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k9_batch5_20261104T051020_355405Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k9_batch6_20261104T051020_366022Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k9_batch7_20261104T051020_376680Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k9_batch8_20261104T051020_387336Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k9_batch9_20261104T051020_398555Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k10_batch0_20261104T051020_410365Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k10_batch1_20261104T051020_421184Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k10_batch2_20261104T051020_432397Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k10_batch3_20261104T051020_443484Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k10_batch4_20261104T051020_454408Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k10_batch5_20261104T051020_465952Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k10_batch6_20261104T051020_478696Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k10_batch7_20261104T051020_491313Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k10_batch8_20261104T051020_503373Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    },
+    {
+      "kind": "archive_sha256",
+      "report": "batches/stage0_k10_batch9_20261104T051020_514964Z.json",
+      "methods": [
+        "raw",
+        "zlib",
+        "first",
+        "best_observed",
+        "majority"
+      ]
+    }
+  ],
+  "load_audit": {
+    "batches": 110,
+    "method_results": 550,
+    "timing_records": 2750,
+    "recovery_checks": 550,
+    "files_verified": true,
+    "file_verification_scope": "analysis_data",
+    "verified_file_categories": [
+      "input_archives"
+    ],
+    "schema_version": 1,
+    "report_hash_status": "not_recorded",
+    "report_hashes_recorded": 0,
+    "report_hashes_verified": 0,
+    "archive_hashes_recorded": 0,
+    "archive_hashes_verified": 0,
+    "protocol_snapshot_verified": false,
+    "source_snapshots_verified": false,
+    "run_kind": "pilot"
+  },
+  "recorded_environments": [
+    {
+      "batches": 110,
+      "recorded": {
+        "bit_generator": "PCG64",
+        "generator_numpy": "2.5.4",
+        "numpy": "2.5.4",
+        "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+        "python": "3.13.18",
+        "timer_resolution_seconds": 4.166666666666666e-08,
+        "zlib": "1.2.12"
+      },
+      "comparison": {
+        "bit_generator": "match",
+        "generator_numpy": "match",
+        "numpy": "match",
+        "platform": "match",
+        "python": "match",
+        "timer_resolution_seconds": "match",
+        "zlib": "match"
+      }
+    }
+  ],
+  "expected": {
+    "batches": 110,
+    "method_results": 550,
+    "archive_hashes_recorded": 0
+  },
+  "finished_at_utc": "2026-11-28T16:59:52.286946+00:00"
+}

@@ -1,8 +1,22 @@
+from hashlib import sha256
+
 import numpy as np
 import pytest
 
 from reference_delta.codecs import METHODS, encode, decode
 from reference_delta.data import generate_batch
+
+
+@pytest.mark.parametrize("k,expected_sha256", [
+    (0, "30e326c97701e5e3f461281e77b5ddbaa3bb9a285ead1b4f8800c3316ffeb4da"),
+    (10, "77f1ffde7d33ffbb0fb12b9e73f449c17248b97bc7fc69e69f4733a17f0f579b"),
+    (50, "d62a37eb96f41f8820a7d1f7f8c7646b6bd603f7113d8392ed2b4847bd4cb94c"),
+])
+def test_generated_input_matches_recorded_confirmation_fingerprint(k, expected_sha256):
+    # Fingerprints recorded for batch 0 of run 20261110T071818_549793Z.
+    # The test requires neither the local run archive nor its documentation.
+    batch = generate_batch(31, 2048, k, 0, root_seed=20261102, stage_id=2, p_denominator=100)
+    assert sha256(encode(batch["X"], "raw")).hexdigest() == expected_sha256
 
 
 def test_repeatability_and_call_order():

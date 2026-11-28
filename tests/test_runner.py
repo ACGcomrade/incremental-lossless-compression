@@ -1,3 +1,5 @@
+from hashlib import sha256
+
 import numpy as np
 
 from reference_delta.codecs import (
@@ -172,6 +174,9 @@ def test_eight_methods_share_input_and_forward_codec_options(monkeypatch):
     assert rows["raw"]["hamming_cost"] is None
     assert rows["zlib"]["hamming_cost"] is None
     assert np.array_equal(X, original)
+    for method, row in rows.items():
+        archive = original_encode(X, method, zlib_level=1, zlib_wbits=9)
+        assert row["archive_sha256"] == sha256(archive).hexdigest()
 
     # Initial correctness, one warmup, then two complete E/D measurements.
     assert set(encode_calls.values()) == {4}
@@ -182,3 +187,30 @@ def test_eight_methods_share_input_and_forward_codec_options(monkeypatch):
         samples = [item for item in report["timings"] if item["repeat"] == repeat]
         assert [item["method"] for item in samples] == methods[repeat:] + methods[:repeat]
         assert [item["order_position"] for item in samples] == list(range(8))
+
+
+def test_archive_hashing_occurs_only_before_timing(monkeypatch):
+    batch = generate_batch(3, 9, k=2, batch_index=0, stage_id=99)
+    clock_calls = 0
+    hashed_archives = []
+
+    def clock():
+        nonlocal clock_calls
+        clock_calls += 1
+        return clock_calls * 10
+
+    def untimed_hash(archive):
+        assert clock_calls == 0
+        hashed_archives.append(archive)
+        return sha256(archive)
+
+    monkeypatch.setattr(runner, "sha256", untimed_hash)
+    monkeypatch.setattr(runner, "perf_counter_ns", clock)
+    report = runner.measure_batch(batch, methods=ALL_METHODS, warmup_runs=1, repeats=2)
+
+    assert len(hashed_archives) == len(ALL_METHODS)
+    assert clock_calls == 4 * 2 * len(ALL_METHODS)
+    assert len(report["timings"]) == 2 * len(ALL_METHODS)
+    for sample in report["timings"]:
+        assert sample["encode_ns"] == sample["decode_ns"] == 10
+        assert set(sample) == {"repeat", "order_position", "method", "encode_ns", "decode_ns"}

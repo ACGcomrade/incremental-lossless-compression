@@ -1,0 +1,370 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  11pt,
+]{article}
+\usepackage{xcolor}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% Compile with XeLaTeX (two passes).
+\usepackage{adjustbox}
+\usepackage{ragged2e}
+\usepackage{fvextra}
+\usepackage{needspace}
+\usepackage{newunicodechar}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newcommand{\fitdisplay}[1]{\adjustbox{max width=\linewidth}{$\displaystyle #1$}}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\small,breaksymbolleft={}}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\AtBeginEnvironment{longtable}{\small}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 2pt}%
+  \setlength{\belowdisplayshortskip}{4pt plus 2pt}%
+}
+\widowpenalty=10000
+\clubpenalty=10000
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={XeLaTeX}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Phase 1 Experiment Setting}\label{phase-1-experiment-setting}
+
+Use the existing \href{../docs/PHASE1_DATA_DEFINITION.pdf}{data
+definition} and \href{../docs/PHASE1_CODEC_DEFINITION.pdf}{codec
+definition}. Run three independent experiments with newly generated
+batches. Within each batch, give every method the same input \(X\).
+
+\Needspace{6\baselineskip}
+\subsection{1. Fixed parameters}\label{fixed-parameters}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4800}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5200}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Parameter
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Value
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Records per batch \(B\) & 31 \\
+Bits per record \(n\) & 2048 \\
+Zlib level & 6 \\
+Zlib window setting & \texttt{wbits\ =\ 15} \\
+Zlib strategy & Default \\
+Preset dictionary & None \\
+Random generator & NumPy PCG64 \\
+Root seed & \texttt{20261102} \\
+Outer packaging cost \(\varepsilon\) & 0 bytes \\
+\end{longtable}
+}
+
+\Needspace{6\baselineskip}
+\subsection{2. Three independent
+experiments}\label{three-independent-experiments}
+
+All three experiments cover \(0\le p\le0.50\), including both endpoints.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3600}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1600}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Experiment
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Methods
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Step in \(p\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Batches per \(p\), \(N\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Experiment ID
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\href{phase1-pilot.json}{Uncompressed differences} & 5 & 0.05 & 10 &
+0 \\
+\href{phase1-zlib-differences.json}{Zlib-compressed differences} & 8 &
+0.05 & 10 & 1 \\
+\href{phase1-experiment.json}{Full experiment} & 8 & 0.01 & 50 & 2 \\
+\end{longtable}
+}
+
+Each experiment name links to the fixed JSON configuration read by the
+runner. Analysis uses the configuration saved with the selected run.
+
+Configurations, input archives, and reports are saved locally under
+\texttt{experiment/\allowbreak{}results/\allowbreak{}}, which is
+excluded from version control.
+
+All methods use the common header defined in the codec.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2400}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3400}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4200}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Method
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Reference selection
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Content after the header
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{raw} & --- & \(\operatorname{pack}(X)\) \\
+\texttt{zlib} & --- & \(\operatorname{zlib}(\operatorname{pack}(X))\) \\
+\texttt{first} & Use the first input record. &
+\(\operatorname{pack}(r)\Vert\operatorname{pack}(\delta)\) \\
+\texttt{best\_\allowbreak{}observed} & Try every input record and keep
+the shortest complete archive. &
+\(\operatorname{pack}(r)\Vert\operatorname{pack}(\delta)\) \\
+\texttt{majority} & Use the majority bit in each column. &
+\(\operatorname{pack}(r)\Vert\operatorname{pack}(\delta)\) \\
+\texttt{first\_\allowbreak{}zlib} & Use the first input record. &
+\(\operatorname{pack}(r)\Vert\operatorname{zlib}(\operatorname{pack}(\delta))\) \\
+\texttt{best\_\allowbreak{}observed\_\allowbreak{}zlib} & Try every
+input record with difference compression and keep the shortest complete
+archive. &
+\(\operatorname{pack}(r)\Vert\operatorname{zlib}(\operatorname{pack}(\delta))\) \\
+\texttt{majority\_\allowbreak{}zlib} & Use the majority bit in each
+column. &
+\(\operatorname{pack}(r)\Vert\operatorname{zlib}(\operatorname{pack}(\delta))\) \\
+\end{longtable}
+}
+
+The two \texttt{best\_\allowbreak{}observed} methods keep the earlier
+input record when archive lengths are equal. The two \texttt{majority}
+methods use zero when column counts are equal.
+
+The uncompressed-difference experiment uses the first five methods. The
+other two experiments use all eight.
+
+Across the
+\href{../notebooks/03_phase1_zlib_differences.ipynb}{zlib-difference
+pilot}\textquotesingle s 11 probability values and four paired size
+comparisons, the largest sample SD of paired archive-size differences
+was \(61.312406\) bytes. Use a normal
+approximation to plan for a \(95\%\) mean interval with a half-width of
+\(20\) bytes:
+\par\nopagebreak[4]
+\[
+\fitdisplay{
+N_{\mathrm{planning}}
+=\left\lceil\left(\frac{1.96\cdot61.312406}{20}\right)^2\right\rceil
+=37.
+}
+\]
+
+Fix \(N=50\) before input generation, exceeding the planning value of
+\(37\) to leave a margin.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2200}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5300}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Execution setting
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Procedure
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Reason
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Input generation & Generate new \(U\) and \(Z\) for every batch & Obtain
+independent batches \\
+Random streams & Use
+\texttt{SeedSequence(\allowbreak{}[root\_\allowbreak{}seed,\allowbreak{}\ stage\_\allowbreak{}id,\allowbreak{}\ k,\allowbreak{}\ batch\_\allowbreak{}index,\allowbreak{}\ component\_\allowbreak{}id])};
+\texttt{stage\_\allowbreak{}id} is the experiment ID and
+\texttt{component\_\allowbreak{}id} is 0 for \(U\) or 1 for \(Z\) &
+Reproduce each input \\
+First two experiments & Process batches grouped by \(p\) & Follow a
+fixed sequence \\
+Full experiment & For each batch index, shuffle the order of all 51
+values of \(p\), using seed \texttt{20261110} & Spread each probability
+across execution positions \\
+\end{longtable}
+}
+
+The first two experiments use \(p=k/20\) with \(k=0,\ldots,10\); the
+full experiment uses \(p=k/100\) with \(k=0,\ldots,50\). Number batches
+from \(0\) to \(N-1\) at each \(p\).
+
+\Needspace{6\baselineskip}
+\subsection{3. Experimental steps}\label{experimental-steps}
+
+Before input generation, save the configuration and execution sequence
+with their SHA-256 hashes. Analysis checks the saved configuration and
+experimental data independently of explanatory documents and source
+attachments. Use separate inputs for implementation checks.
+
+Apply the following steps to every batch.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5200}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2800}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Step
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Procedure
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Reason
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Generate input & Generate \(X\) once and save its raw archive. Retain
+every generated batch without filtering on majority recovery, reference
+membership, or duplicate rows. & Compare methods on identical input \\
+Check recovery & Encode and decode \(X\) with every method, then compare
+the recovered data with \(X\) & Check exact recovery \\
+Warm up & Run each encoder and decoder once before timing & Reduce the
+effect of initialization on timing \\
+Measure time & Measure full encoding and decoding calls separately with
+\texttt{perf\_\allowbreak{}counter\_\allowbreak{}ns}; repeat five times
+without reusing cached outputs
+& Record variation between calls \\
+Rotate method order & Shift the starting method between timing
+repetitions & Reduce the influence of execution order \\
+Measure memory & Run one additional encoding and decoding call with
+separate \texttt{tracemalloc} sessions & Keep allocation tracking
+separate from timing \\
+Save records & Save the measurements with the input parameters and
+method name & Connect each measurement to its input and settings \\
+\end{longtable}
+}
+
+Before measuring memory, check \texttt{tracemalloc} with a 1 MiB NumPy
+allocation. This verifies that the probe's NumPy data allocation is
+traced. Report input payload plus peak newly traced allocations as a
+partial memory measurement; it excludes preexisting object overhead
+and untracked native allocations.
+
+Complete the fixed batch counts in Section 2. Record failures,
+interruptions, repairs, restarts, and changes to the planned settings
+with the run.
+
+\Needspace{6\baselineskip}
+\subsection{4. Data to collect}\label{data-to-collect}
+
+Record the following data for every batch and method.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2700}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.7300}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Data
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Record
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Input parameters & \(B,n,p\), experiment ID, batch index, and random
+seeds \\
+Input archive & File location, byte length, and checksum \\
+Method & Method name and compression settings \\
+Archive size & Complete archive bytes and the ratio to raw archive
+bytes \\
+Hamming cost & \(J_X(r)\) for each reference method \\
+Recovery & Exact recovery check \\
+Encoding time & All five readings in ns and their median \\
+Decoding time & All five readings in ns and their median \\
+Execution order & Repetition number and method position \\
+Encoding memory & Input bytes, peak newly traced allocations, and their
+sum \\
+Decoding memory & Input archive bytes, peak newly traced allocations,
+and their sum \\
+Decoder package & File lengths, checksums, and total bytes \\
+Delivery cost & Archive bytes plus decoder-package bytes, using
+\(\varepsilon=0\) \\
+\end{longtable}
+}
+
+Record Python, NumPy, zlib, and platform versions with each run.
+
+\end{document}

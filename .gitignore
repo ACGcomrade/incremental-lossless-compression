@@ -17,6 +17,27 @@ build/
 dist/
 *.egg-info/
 
+# LaTeX auxiliary files; keep .tex sources and reviewed .pdf documents.
+*.aux
+*.fdb_latexmk
+*.fls
+*.synctex
+*.synctex(busy)
+*.synctex.gz
+*.synctex.gz(busy)
+*.toc
+*.lof
+*.lot
+*.out
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.xdv
+*.dvi
+/docs/**/*.log
+/experiment/**/*.log
+
 # Generated runs include local runtime diagnostics and source snapshots.
 # Keep them locally; publish reviewed summaries and figures inside notebooks.
 /experiment/results/

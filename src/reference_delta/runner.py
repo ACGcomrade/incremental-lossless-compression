@@ -1,6 +1,7 @@
 """Run paired comparisons on one generated batch."""
 import argparse
 from datetime import datetime, timezone
+from hashlib import sha256
 from pathlib import Path
 from statistics import median
 from time import perf_counter_ns, get_clock_info
@@ -61,6 +62,7 @@ def run_batch(
             {
                 "method": method,
                 "archive_bytes": len(A),
+                "archive_sha256": sha256(A).hexdigest(),
                 "archive_ratio": len(A) / raw_archive_bytes,
                 "hamming_cost": J,
                 "roundtrip_ok": bool(roundtrip_ok),
@@ -94,7 +96,7 @@ def measure_batch(
     if warmup_runs < 0 or repeats < 1:
         raise ValueError("Warmups must be nonnegative; repeats must be positive.")
 
-    # Establish correctness and size metrics outside timed intervals.
+    # Establish correctness, sizes, and archive hashes outside timed intervals.
     report = run_batch(
         batch,
         methods=methods,

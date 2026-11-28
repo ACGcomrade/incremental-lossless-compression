@@ -1,106 +1,36 @@
-# ReferenceDelta
+# Incremental Lossless Compression
 
-Investigate how choosing and updating shared references affects the complete storage cost of lossless data representations, including reference selection, difference encoding, and recovery.
+This project studies how to reuse stored information to reduce the extra space needed for new data, while keeping every input exactly recoverable.
 
-See the [project goal](docs/PROJECT_GOAL_V0.1.md) for the research direction.
+A new backup or document version often repeats much of the previous one. Keeping earlier versions lets us recover past work and trace changes. The challenge is to preserve the growing history while reducing repeated storage.
 
-## Setup
+## Phase 1 compares shared references on complete batches
 
-Use a POSIX shell with `curl` and network access for setup. The bootstrap installs project-local uv, Python 3.13, locked dependencies, and a Jupyter kernel.
+Offline experiments compare reference choices on correlated binary records, using uncompressed and zlib-compressed XOR differences. The bit-flip probability $p$ controls how much each record differs from a shared generating template.
 
-```sh
-./scripts/bootstrap.sh
-./scripts/uv run --locked python -m pytest -q
-./scripts/uv run --locked jupyter lab
-```
+![Mean complete archive size across the tested bit-flip probabilities for the eight Phase 1 methods](docs/figures/phase1/archive_bytes_vs_p.png)
 
-In Jupyter, select **Python (ReferenceDelta)**. Experiment commands and notebook instructions are listed under their corresponding phase.
+Uncompressed differences kept all reference archives at **8,200 bytes**. With zlib, `majority_zlib` produced the smallest mean archives among the eight methods at tested probabilities from $p=0.01$ to $0.38$; `raw` was smallest from $p=0.39$ to $0.50$. [Figure and archive-size results](notebooks/04_phase1_full_experiment_and_analysis.ipynb#4.-Complete-archive-size).
 
-## Versioned files
+At the fixed example probability $p=0.10$:
 
-Source, tests, definitions, configurations, `uv.lock`, and reviewed notebooks belong in Git. Local environments, caches, editor settings, secret files, and generated result directories are ignored. Full run records remain local because they include runtime diagnostics; notebooks retain reviewed numerical outputs and plots using relative paths.
+| Comparison | Mean archive size reduction | Mean encoding time ratio |
+|---|---:|---:|
+| `majority_zlib` vs `zlib` | **36.75%** | **4.94×** |
+| `best_observed_zlib` vs `first_zlib` | **1.74%** | **33.61×** |
 
-## Phase 1 — Offline batches
+Each time ratio compares the first method with the second. Reference preprocessing saved space in this example; searching all observed references added a small size reduction at a much larger encoding-time cost. [Size and time results (Section 8)](notebooks/04_phase1_full_experiment_and_analysis.ipynb).
 
-**Status:** Experiments and analysis complete. **Updated:** 2026-11-10.
+[Full results and discussion (Section 13)](notebooks/04_phase1_full_experiment_and_analysis.ipynb).
 
-Compare reference choices on the same complete input batch, using raw packed
-differences and zlib-compressed differences. Measure archive size, source
-entropy, encoding/decoding time, partial memory, and delivery cost.
+Phase 1 documents, in suggested reading order (PDF):
 
-Notebook 02 contains the completed
-110-batch, five-method raw-difference pilot. Notebook 03 contains the completed
-110-batch, eight-method pilot with zlib-compressed differences.
+1. [Data definition](docs/PHASE1_DATA_DEFINITION.pdf): input model, data generation, and source entropy.
+2. [Mathematical method](docs/PHASE1_MATHEMATICAL_METHOD.pdf): reference selection and the majority-rule derivation.
+3. [Encoding, decoding, and cost accounting](docs/PHASE1_CODEC_DEFINITION.pdf): algorithms, archive layouts, and storage costs.
+4. [Experiment setting](experiment/PHASE1_EXPERIMENT_SETTING.pdf): fixed parameters, comparisons, and measurements.
+5. [Reproduction guide](experiment/PHASE1_REPRODUCTION.pdf): environment setup, experiment commands, notebook entry points, and verification.
 
-The independent confirmation run is complete under a
-[frozen protocol](experiment/PHASE1_CONFIRMATION_PROTOCOL.md): 51 probabilities
-from 0.00 through 0.50 at intervals of 0.01, 50 independent batches per probability,
-2,550 batches, 20,400 method results, and 102,000 timing records.
-Run ID: `20261110T071818_549793Z`.
+## Phase 2 will study compression as new records arrive
 
-[Notebook 04](notebooks/04_phase1_confirmation.ipynb) validates the saved records,
-presents the complete comparisons and the prespecified primary result, and
-summarizes the Phase 1 findings in Section 13. The definitions and notebooks
-cite the underlying methods and describe this project's format, implementation,
-and experimental work.
-
-### Reading and code
-
-- [Mathematical method](docs/PHASE1_MATHEMATICAL_METHOD.md), [data model](docs/PHASE1_DATA_DEFINITION.md), and [codec costs](docs/PHASE1_CODEC_DEFINITION.md).
-- [Experiment outline](experiment/PHASE1_EXPERIMENT_DRAFT_V1.md), [raw-difference format](experiment/PHASE1_ARCHIVE_FORMAT.md), [zlib-difference format](experiment/PHASE1_ZLIB_DIFFERENCE_FORMAT.md), and [run settings](experiment/PHASE1_RUN_SETTINGS.md).
-- [01: worked examples](notebooks/01_phase1.ipynb), [02: raw-difference pilot analysis](notebooks/02_phase1_analysis.ipynb), [03: eight-method pilot](notebooks/03_phase1_delta_codec.ipynb), and [04: confirmation](notebooks/04_phase1_confirmation.ipynb).
-- [Implementation](src/reference_delta/) and [tests](tests/).
-
-### Reproduce
-
-Run the five-method raw-difference pilot with [phase1-pilot.json](experiment/phase1-pilot.json):
-
-```sh
-./scripts/uv run --locked python -m reference_delta.pilot --config experiment/phase1-pilot.json
-```
-
-Each pilot run is saved under `experiment/results/pilot/<run_id>/`. It retains raw input files, per-batch JSON reports, configuration, and source snapshots. For a single-batch check, run `./scripts/uv run --locked python -m reference_delta.runner`.
-
-Select the eight-method pilot explicitly:
-
-```sh
-./scripts/uv run --locked python -m reference_delta.pilot --config experiment/phase1-zlib-differences.json
-```
-
-The independent confirmation configuration is:
-
-```sh
-./scripts/uv run --locked python -m reference_delta.pilot --config experiment/phase1-confirmation.json
-```
-
-This command launches a full new measurement run; the same configuration
-recreates the same inputs. To inspect the completed confirmation, open
-Notebook 04 and use its pinned run ID instead. Confirmation runs are saved
-under `experiment/results/confirmation/`, with configuration, protocol,
-execution schedule, input files, reports, and source snapshots.
-
-The three configurations use experiment-set seed IDs 0, 1, and 2 respectively.
-Within each run, every method receives the same ordered input. Keep the prior
-runs and their source snapshots intact. Decoder package $P$ is measured from
-each run's source files.
-
-### Inspect saved results
-
-Notebook 02 analyzes five-method raw-difference runs: set `RUN_ID` to the
-reviewed pilot or a newly generated five-method run, then restart the kernel
-and run all cells. Notebooks 03 and 04 use their pinned eight-method run IDs;
-Notebook 04 reads saved results without launching measurements.
-
-The saved notebook outputs can be read directly. Re-execution requires the
-corresponding local run records; on a fresh checkout, generate the relevant
-run and update its run ID in the notebook. Notebook 04 also uses the
-eight-method pilot identified by `PILOT_RUN_ID`. Input generation is seeded;
-timing and memory measurements may vary across runs and environments.
-
-## Phase 2 — Stream compression
-
-**Status:** Planned.
-
-Study incremental encoding and decoding as records arrive, including reference
-updates and residual representations. The stream format, baselines, and
-experiments will be defined in this phase.
+This phase will study incremental encoding as new records arrive.
